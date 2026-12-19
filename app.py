@@ -17,7 +17,7 @@ st.markdown("""
     --muted: #756E79;
     --acid: #D9FF43;
     --coral: #FF654F;
-    --blue: #3c55c2;
+    --blue: #5a6fcc;
     --line: #D6CEBE;
 }
 .stApp { background:var(--paper); color:var(--ink); }
@@ -58,7 +58,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] { border:0 !important; box-shado
 div[data-testid="stMetric"] { background:transparent; border:0; padding:0; }
 .stTextInput input, .stSelectbox div[data-baseweb="select"], .stDateInput input,
 .stTimeInput input, .stNumberInput input, .stMultiSelect div[data-baseweb="select"] {
-    border-radius:3px !important; background:#3c55c2 !important;
+    border-radius:3px !important; background:#5a6fcc !important;
 }
 hr { border-color:var(--line) !important; }
 div[data-testid="stRadio"] label, div[data-testid="stCheckbox"] label { font-family:'Space Grotesk',sans-serif; }
@@ -166,7 +166,7 @@ if page == "Discover":
     st.markdown("<div style='max-width:760px'>", unsafe_allow_html=True)
     st.markdown(
         "<div style='font-family:IBM Plex Mono,monospace;font-size:11px;"
-        "font-weight:600;letter-spacing:.12em;color:#3c55c2;margin-bottom:12px;'>"
+        "font-weight:600;letter-spacing:.12em;color:#5a6fcc;margin-bottom:12px;'>"
         "OUTOFCLASS?!  /  STUDENT ACTIVITY FEED</div>",
         unsafe_allow_html=True
     )
@@ -227,7 +227,7 @@ if page == "Discover":
 
 # Create yea obv
 elif page == "Create":
-    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#3c55c2;'>OUTOFCLASS?!  /  CREATE</div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#5a6fcc;'>OUTOFCLASS?!  /  CREATE</div>", unsafe_allow_html=True)
     st.title("Start something.")
     st.write("Can't find anything? Put a plan out there.")
     st.divider()
@@ -270,7 +270,7 @@ elif page == "Create":
 
 # My activities???
 elif page == "My Activities":
-    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#3c55c2;'>OUTOFCLASS?!  /  YOUR PLANS</div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#5a6fcc;'>OUTOFCLASS?!  /  YOUR PLANS</div>", unsafe_allow_html=True)
     st.title("My Activities")
     joined = [a for a in st.session_state.activities if user in a["participants"]]
     created = [a for a in st.session_state.activities if a["creator"] == user]
@@ -288,7 +288,7 @@ elif page == "My Activities":
 
 # Profile stuf ig
 elif page == "Profile":
-    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#3c55c2;'>OUTOFCLASS?!  /  PROFILE</div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#5a6fcc;'>OUTOFCLASS?!  /  PROFILE</div>", unsafe_allow_html=True)
     st.title("Make it yours.")
     st.write("Pick a few interests. They're optional, and you can change them anytime.")
     selected = st.multiselect("Interests", INTERESTS, default=st.session_state.user_interests)
