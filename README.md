@@ -1,5 +1,5 @@
 
-# Activity App
+# OutOfClass?!
 
 A Streamlit web application that allows students to create and organise school activities.
 
