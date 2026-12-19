@@ -5,32 +5,66 @@ import random
 
 st.set_page_config(page_title="OutOfClass?!", page_icon="O", layout="wide")
 
-# Editorial, whitespace-led styling. No emoji icons, gradients, or default card borders.
+#finally we got better style rn
 st.markdown("""
 <style>
-:root { --ink:#171717; --muted:#737373; --accent:#2563eb; --paper:#fbfaf7; }
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root {
+    --paper: #F4F0E6;
+    --paper-deep: #E8E1D2;
+    --ink: #211D2B;
+    --muted: #756E79;
+    --acid: #D9FF43;
+    --coral: #FF654F;
+    --blue: #365CFF;
+    --line: #D6CEBE;
+}
 .stApp { background:var(--paper); color:var(--ink); }
-.block-container { max-width: 1180px; padding-top: 2.2rem; padding-bottom: 4rem; }
-h1 { letter-spacing:-.055em !important; font-weight:800 !important; line-height:1.02 !important; }
-h2 { letter-spacing:-.035em !important; font-weight:700 !important; }
-h3 { letter-spacing:-.025em !important; font-weight:650 !important; }
-p, label, .stMarkdown { color:var(--ink); }
-section[data-testid="stSidebar"] { background:#f1f0eb; border-right:0; }
+.block-container { max-width:1180px; padding-top:2.35rem; padding-bottom:4rem; }
+h1, h2, h3, h4 {
+    font-family:'Space Grotesk', sans-serif !important;
+    color:var(--ink) !important;
+}
+h1 { letter-spacing:-.075em !important; font-weight:700 !important; line-height:.98 !important; }
+h2 { letter-spacing:-.05em !important; font-weight:700 !important; }
+h3 { letter-spacing:-.04em !important; font-weight:600 !important; }
+p, label, .stMarkdown { font-family:'Space Grotesk', sans-serif; color:var(--ink); }
+.stCaption, small, [data-testid="stCaptionContainer"] {
+    font-family:'IBM Plex Mono', monospace !important;
+    color:var(--muted) !important; font-size:.72rem !important;
+    letter-spacing:.035em;
+}
+section[data-testid="stSidebar"] {
+    background:var(--paper-deep); border:0;
+}
 section[data-testid="stSidebar"] .block-container { padding-top:1.5rem; }
+section[data-testid="stSidebar"] h2 {
+    font-family:'Space Grotesk', sans-serif !important;
+    font-size:1.55rem !important; letter-spacing:-.07em !important;
+}
 .stButton > button, .stFormSubmitButton > button {
-    border-radius:6px; border:1px solid #171717; background:#171717; color:white;
-    padding:.55rem 1rem; font-weight:600; box-shadow:none; transition:background .15s ease;
+    border-radius:3px !important; border:1.5px solid var(--ink) !important;
+    background:var(--ink) !important; color:var(--paper) !important;
+    padding:.58rem 1rem; font-family:'Space Grotesk',sans-serif !important;
+    font-weight:600; box-shadow:none !important; transition:transform .12s ease, background .12s ease;
 }
 .stButton > button:hover, .stFormSubmitButton > button:hover {
-    background:#333; color:white; border-color:#333;
+    background:var(--blue) !important; border-color:var(--blue) !important;
+    color:white !important; transform:translateY(-1px);
 }
-.stButton > button[kind="secondary"] { background:transparent; color:#171717; }
+.stButton > button[kind="secondary"] { background:transparent !important; color:var(--ink) !important; }
 div[data-testid="stVerticalBlockBorderWrapper"] { border:0 !important; box-shadow:none !important; }
 div[data-testid="stMetric"] { background:transparent; border:0; padding:0; }
 .stTextInput input, .stSelectbox div[data-baseweb="select"], .stDateInput input,
-.stTimeInput input, .stNumberInput input { border-radius:5px !important; }
-hr { border-color:#deddd7 !important; }
-small, .stCaption { color:var(--muted) !important; }
+.stTimeInput input, .stNumberInput input, .stMultiSelect div[data-baseweb="select"] {
+    border-radius:3px !important; background:#FFFCF5 !important;
+}
+hr { border-color:var(--line) !important; }
+div[data-testid="stRadio"] label, div[data-testid="stCheckbox"] label { font-family:'Space Grotesk',sans-serif; }
+[data-testid="stRadio"] [aria-checked="true"] { color:var(--blue) !important; }
+[data-testid="stProgressBar"] > div > div { background:var(--acid) !important; }
+[data-testid="stAlert"] { background:#EAE5D9; border:0; border-radius:3px; color:var(--ink); }
 </style>
 """, unsafe_allow_html=True)
 
@@ -68,7 +102,6 @@ def is_upcoming(activity):
 
 
 def can_view(activity):
-    # Prototype visibility: friends/invite-only require participant or creator.
     if activity["visibility"] == "School-wide":
         return True
     return user == activity["creator"] or user in activity["participants"]
@@ -114,7 +147,7 @@ def activity_row(activity):
     st.divider()
 
 
-# Sidebar navigation
+# Sidebar navigation in kayden btw
 with st.sidebar:
     st.markdown("## OutOfClass?!")
     st.caption("A little less dead time.")
@@ -128,10 +161,15 @@ with st.sidebar:
     st.divider()
     st.caption("Find something to do with people around you.")
 
-# Discover
+# Discover cuz why not
 if page == "Discover":
     st.markdown("<div style='max-width:760px'>", unsafe_allow_html=True)
-    st.caption("OUTO FCLASS?!  /  STUDENT ACTIVITY FEED".replace("OUTO FCLASS", "OUTOFCLASS"))
+    st.markdown(
+        "<div style='font-family:IBM Plex Mono,monospace;font-size:11px;"
+        "font-weight:600;letter-spacing:.12em;color:#365CFF;margin-bottom:12px;'>"
+        "OUTOFCLASS?!  /  STUDENT ACTIVITY FEED</div>",
+        unsafe_allow_html=True
+    )
     st.title("I'm so bored gng?")
     st.markdown("Find something to do with people around you.")
     st.markdown("</div>", unsafe_allow_html=True)
@@ -187,9 +225,9 @@ if page == "Discover":
         for activity in feed:
             activity_row(activity)
 
-# Create
+# Create yea obv
 elif page == "Create":
-    st.caption("OUTOFCLASS?!  /  CREATE")
+    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#365CFF;'>OUTOFCLASS?!  /  CREATE</div>", unsafe_allow_html=True)
     st.title("Start something.")
     st.write("Can't find anything? Put a plan out there.")
     st.divider()
@@ -230,9 +268,9 @@ elif page == "Create":
             st.session_state.page = "Discover"
             st.rerun()
 
-# My activities
+# My activities???
 elif page == "My Activities":
-    st.caption("OUTOFCLASS?!  /  YOUR PLANS")
+    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#365CFF;'>OUTOFCLASS?!  /  YOUR PLANS</div>", unsafe_allow_html=True)
     st.title("My Activities")
     joined = [a for a in st.session_state.activities if user in a["participants"]]
     created = [a for a in st.session_state.activities if a["creator"] == user]
@@ -248,9 +286,9 @@ elif page == "My Activities":
         for a in sorted(created, key=activity_start):
             activity_row(a)
 
-# Profile
+# Profile stuf ig
 elif page == "Profile":
-    st.caption("OUTOFCLASS?!  /  PROFILE")
+    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#365CFF;'>OUTOFCLASS?!  /  PROFILE</div>", unsafe_allow_html=True)
     st.title("Make it yours.")
     st.write("Pick a few interests. They're optional, and you can change them anytime.")
     selected = st.multiselect("Interests", INTERESTS, default=st.session_state.user_interests)
