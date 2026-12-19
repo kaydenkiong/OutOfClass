@@ -1,526 +1,266 @@
-
 import streamlit as st
 from datetime import date, datetime, time, timedelta
 import uuid
 import random
 
-st.set_page_config(
-    page_title="OutOfClass?!",
-    page_icon="🎯",
-    layout="wide"
-)
+st.set_page_config(page_title="OutOfClass?!", page_icon="O", layout="wide")
 
-# ---------------- CONFIG ----------------
+# Editorial, whitespace-led styling. No emoji icons, gradients, or default card borders.
+st.markdown("""
+<style>
+:root { --ink:#171717; --muted:#737373; --accent:#2563eb; --paper:#fbfaf7; }
+.stApp { background:var(--paper); color:var(--ink); }
+.block-container { max-width: 1180px; padding-top: 2.2rem; padding-bottom: 4rem; }
+h1 { letter-spacing:-.055em !important; font-weight:800 !important; line-height:1.02 !important; }
+h2 { letter-spacing:-.035em !important; font-weight:700 !important; }
+h3 { letter-spacing:-.025em !important; font-weight:650 !important; }
+p, label, .stMarkdown { color:var(--ink); }
+section[data-testid="stSidebar"] { background:#f1f0eb; border-right:0; }
+section[data-testid="stSidebar"] .block-container { padding-top:1.5rem; }
+.stButton > button, .stFormSubmitButton > button {
+    border-radius:6px; border:1px solid #171717; background:#171717; color:white;
+    padding:.55rem 1rem; font-weight:600; box-shadow:none; transition:background .15s ease;
+}
+.stButton > button:hover, .stFormSubmitButton > button:hover {
+    background:#333; color:white; border-color:#333;
+}
+.stButton > button[kind="secondary"] { background:transparent; color:#171717; }
+div[data-testid="stVerticalBlockBorderWrapper"] { border:0 !important; box-shadow:none !important; }
+div[data-testid="stMetric"] { background:transparent; border:0; padding:0; }
+.stTextInput input, .stSelectbox div[data-baseweb="select"], .stDateInput input,
+.stTimeInput input, .stNumberInput input { border-radius:5px !important; }
+hr { border-color:#deddd7 !important; }
+small, .stCaption { color:var(--muted) !important; }
+</style>
+""", unsafe_allow_html=True)
 
 LOCATIONS = ["InfoHub", "Field", "Atrium", "Other"]
+CATEGORIES = ["Sports", "Board/Card Games", "Study/Homework", "Creative", "Chill", "Other"]
+INTERESTS = ["Badminton", "Basketball", "Chess", "Games", "Gym", "Music",
+              "Drawing", "Study", "Running", "Volleyball", "Coding", "Chill"]
 
-CATEGORIES = [
-    "Sports",
-    "Board/Card Games",
-    "Study/Homework",
-    "Creative",
-    "Chill",
-    "Other"
-]
-
-INTERESTS = [
-    "Badminton", "Basketball", "Chess", "Games",
-    "Gym", "Music", "Drawing", "Study",
-    "Running", "Volleyball", "Coding", "Chill"
-]
-
-# ---------------- SESSION STATE ----------------
-
-defaults = {
-    "activities": [],
-    "user_name": "Student",
-    "user_interests": [],
-    "page": "Discover"
-}
-
-for key, value in defaults.items():
+for key, default in {
+    "activities": [], "user_name": "Student", "user_interests": [],
+    "page": "Discover", "suggested_id": None
+}.items():
     if key not in st.session_state:
-        st.session_state[key] = value
+        st.session_state[key] = default
 
 user = st.session_state.user_name
 
 
-# ---------------- HELPERS ----------------
+def activity_start(activity):
+    return datetime.combine(date.fromisoformat(activity["date"]),
+                            time.fromisoformat(activity["time"]))
 
-def get_activity_datetime(activity):
-    return datetime.combine(
-        date.fromisoformat(activity["date"]),
-        time.fromisoformat(activity["time"])
-    )
+
+def activity_end(activity):
+    return activity_start(activity) + timedelta(minutes=activity["duration"])
 
 
 def is_active(activity):
     now = datetime.now()
-    start = get_activity_datetime(activity)
-    end = start + timedelta(hours=activity["duration"])
-
-    return start <= now <= end
+    return activity_start(activity) <= now <= activity_end(activity)
 
 
 def is_upcoming(activity):
-    return get_activity_datetime(activity) > datetime.now()
+    return activity_start(activity) > datetime.now()
 
 
 def can_view(activity):
-    visibility = activity["visibility"]
-
-    if visibility == "School-wide":
+    # Prototype visibility: friends/invite-only require participant or creator.
+    if activity["visibility"] == "School-wide":
         return True
-
-    if visibility == "Friends-only":
-        return (
-            user == activity["creator"]
-            or user in activity["participants"]
-        )
-
-    if visibility == "Invite-only":
-        return (
-            user == activity["creator"]
-            or user in activity["participants"]
-        )
-
-    return False
+    return user == activity["creator"] or user in activity["participants"]
 
 
-def activity_card(activity):
+def activity_row(activity):
+    start = activity_start(activity)
     creator = activity["creator"]
     participants = activity["participants"]
     joined = user in participants
-    is_creator = user == creator
-
-    start = get_activity_datetime(activity)
+    owner = user == creator
 
     if is_active(activity):
-        status = "🟢 Happening now"
+        status = "HAPPENING NOW"
     elif is_upcoming(activity):
-        status = "🔵 Coming up"
+        status = "UPCOMING"
     else:
-        status = "⚫ Finished"
+        status = "ENDED"
 
-    with st.container(border=True):
-        st.caption(status)
-
-        st.subheader(activity["name"])
-
-        st.write(
-            f"📅 {start.strftime('%d %b')} · "
-            f"🕒 {start.strftime('%H:%M')}"
-        )
-
-        st.write(
-            f"📍 {activity['location']} · "
-            f"🏷️ {activity['category']}"
-        )
-
-        st.write(
-            f"👥 {len(participants)}"
-            + (
-                f"/{activity['capacity']} participants"
-                if activity["capacity"] > 0
-                else " participants"
-            )
-        )
-
-        st.caption(
-            f"Created by {creator} · {activity['visibility']}"
-        )
-
+    left, right = st.columns([4, 1], vertical_alignment="center")
+    with left:
+        st.caption(f"{status}  /  {activity['category'].upper()}")
+        st.markdown(f"### {activity['name']}")
+        st.write(f"{start.strftime('%a, %d %b · %H:%M')}  —  {activity['duration']} min")
+        st.caption(f"{activity['location']}  ·  Hosted by {creator}  ·  {activity['visibility']}")
         if activity["about"]:
             st.write(activity["about"])
-
-        if activity["visibility"] == "Invite-only":
-            st.caption("🔒 Invite-only activity")
-
-        if is_creator:
-            st.info("You created this activity.")
-
+        st.caption(f"{len(participants)} joined" + (f" / {activity['capacity']} max" if activity["capacity"] else ""))
+    with right:
+        if owner:
+            st.caption("YOUR ACTIVITY")
         elif joined:
-            if st.button(
-                "Leave Activity",
-                key=f"leave_{activity['id']}"
-            ):
-                activity["participants"].remove(user)
+            if st.button("Leave", key=f"leave_{activity['id']}"):
+                participants.remove(user)
                 st.rerun()
-
         elif is_upcoming(activity) or is_active(activity):
-            if (
-                activity["capacity"] > 0
-                and len(participants) >= activity["capacity"]
-            ):
-                st.warning("This activity is full.")
-
-            elif st.button(
-                "Join Activity",
-                key=f"join_{activity['id']}"
-            ):
-                activity["participants"].append(user)
-                st.success("You're in!")
+            full = activity["capacity"] and len(participants) >= activity["capacity"]
+            if full:
+                st.caption("FULL")
+            elif st.button("Join", key=f"join_{activity['id']}"):
+                participants.append(user)
                 st.rerun()
+    st.divider()
 
 
-# ---------------- SIDEBAR ----------------
-
+# Sidebar navigation
 with st.sidebar:
-    st.title("OutOfClass?!")
-    st.caption("im bored gng")
-
+    st.markdown("## OutOfClass?!")
+    st.caption("A little less dead time.")
     st.divider()
-
-    st.subheader("Your Profile")
-
-    new_name = st.text_input(
-        "Display name",
-        value=st.session_state.user_name
-    )
-
-    if new_name.strip():
-        st.session_state.user_name = new_name.strip()
-
-    st.divider()
-
-    page = st.radio(
-        "Navigation",
-        ["Discover", "Create", "My Activities", "Profile"]
-    )
-
+    name = st.text_input("Display name", value=st.session_state.user_name, max_chars=24)
+    if name.strip() and name.strip() != st.session_state.user_name:
+        st.session_state.user_name = name.strip()
+        user = name.strip()
+    page = st.radio(" ", ["Discover", "Create", "My Activities", "Profile"], label_visibility="collapsed")
     st.session_state.page = page
-
-
-# ---------------- DISCOVER ----------------
-
-if page == "Discover":
-
-    st.title("I'm so bored gng?")
+    st.divider()
     st.caption("Find something to do with people around you.")
 
-    # Boredom button
-    if st.button("🎲 I'm bored. Find something for me!"):
-        suggestions = [
-            a for a in st.session_state.activities
-            if can_view(a)
-            and (is_active(a) or is_upcoming(a))
-            and (
-                not st.session_state.user_interests
-                or a["category"] in st.session_state.user_interests
-                or a["category"] == "Other"
-            )
-            and user not in a["participants"]
-            and a["creator"] != user
-        ]
+# Discover
+if page == "Discover":
+    st.markdown("<div style='max-width:760px'>", unsafe_allow_html=True)
+    st.caption("OUTO FCLASS?!  /  STUDENT ACTIVITY FEED".replace("OUTO FCLASS", "OUTOFCLASS"))
+    st.title("I'm so bored gng?")
+    st.markdown("Find something to do with people around you.")
+    st.markdown("</div>", unsafe_allow_html=True)
 
-        if suggestions:
-            st.session_state["suggested_activity"] = random.choice(
-                suggestions
-            )
+    if st.button("Surprise me"):
+        candidates = [a for a in st.session_state.activities
+                      if can_view(a) and (is_active(a) or is_upcoming(a))
+                      and user not in a["participants"] and a["creator"] != user]
+        st.session_state.suggested_id = random.choice(candidates)["id"] if candidates else None
+    if st.session_state.suggested_id:
+        pick = next((a for a in st.session_state.activities
+                     if a["id"] == st.session_state.suggested_id), None)
+        if pick and can_view(pick):
+            st.info(f"Try **{pick['name']}** at {pick['location']} · {activity_start(pick).strftime('%H:%M')}")
         else:
-            st.session_state["suggested_activity"] = None
-
-    if "suggested_activity" in st.session_state:
-        suggestion = st.session_state.suggested_activity
-
-        if suggestion:
-            st.success(
-                f"Try: {suggestion['name']} "
-                f"at {suggestion['location']}!"
-            )
-        else:
-            st.info(
-                "No suitable activities right now. "
-                "Maybe start your own?"
-            )
+            st.caption("No open activities to suggest right now. Start one?")
+    elif st.session_state.suggested_id is None and "surprise_clicked" in st.session_state:
+        st.caption("No open activities right now. Start one?")
 
     st.divider()
-
-    # Filters
-    st.subheader("Find activities")
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        time_filter = st.selectbox(
-            "When?",
-            ["All", "Happening Now", "Next 30 Minutes",
-             "Next Hour", "After School"]
-        )
-
-    with col2:
-        category_filter = st.selectbox(
-            "Category",
-            ["All"] + CATEGORIES
-        )
-
-    with col3:
-        location_filter = st.selectbox(
-            "Location",
-            ["All"] + LOCATIONS
-        )
-
-    # Feed filtering
-    visible_activities = [
-        a for a in st.session_state.activities
-        if can_view(a)
-        and (is_active(a) or is_upcoming(a))
-    ]
+    st.markdown("### Find your next thing")
+    c1, c2, c3 = st.columns([1.2, 1, 1])
+    with c1:
+        time_filter = st.selectbox("Time", ["Any time", "Happening now", "Next 30 min", "Next hour", "After school"])
+    with c2:
+        category_filter = st.selectbox("Category", ["All"] + CATEGORIES)
+    with c3:
+        location_filter = st.selectbox("Location", ["All"] + LOCATIONS)
 
     now = datetime.now()
-
-    if time_filter == "Happening Now":
-        visible_activities = [
-            a for a in visible_activities if is_active(a)
-        ]
-
-    elif time_filter == "Next 30 Minutes":
-        visible_activities = [
-            a for a in visible_activities
-            if now <= get_activity_datetime(a)
-            <= now + timedelta(minutes=30)
-        ]
-
-    elif time_filter == "Next Hour":
-        visible_activities = [
-            a for a in visible_activities
-            if now <= get_activity_datetime(a)
-            <= now + timedelta(hours=1)
-        ]
-
-    elif time_filter == "After School":
-        visible_activities = [
-            a for a in visible_activities
-            if get_activity_datetime(a).hour >= 14
-        ]
-
+    feed = [a for a in st.session_state.activities if can_view(a) and (is_active(a) or is_upcoming(a))]
+    if time_filter == "Happening now":
+        feed = [a for a in feed if is_active(a)]
+    elif time_filter == "Next 30 min":
+        feed = [a for a in feed if now <= activity_start(a) <= now + timedelta(minutes=30)]
+    elif time_filter == "Next hour":
+        feed = [a for a in feed if now <= activity_start(a) <= now + timedelta(hours=1)]
+    elif time_filter == "After school":
+        feed = [a for a in feed if activity_start(a).hour >= 14]
     if category_filter != "All":
-        visible_activities = [
-            a for a in visible_activities
-            if a["category"] == category_filter
-        ]
-
+        feed = [a for a in feed if a["category"] == category_filter]
     if location_filter != "All":
-        visible_activities = [
-            a for a in visible_activities
-            if a["location"] == location_filter
-        ]
+        feed = [a for a in feed if a["location"] == location_filter]
+    feed.sort(key=activity_start)
 
-    visible_activities.sort(
-        key=get_activity_datetime
-    )
+    if not feed:
+        st.markdown("## Nothing lined up.")
+        st.write("The feed is quiet for now. Start something small; someone might be down.")
+        if st.button("Create an activity"):
+            st.session_state.page = "Create"
+            st.rerun()
+    else:
+        for activity in feed:
+            activity_row(activity)
 
+# Create
+elif page == "Create":
+    st.caption("OUTOFCLASS?!  /  CREATE")
+    st.title("Start something.")
+    st.write("Can't find anything? Put a plan out there.")
     st.divider()
 
-    st.subheader("Activities around school")
-
-    if not visible_activities:
-        st.info(
-            "Nothing happening right now. "
-            "Be the first to create an activity!"
-        )
-
-    for activity in visible_activities:
-        activity_card(activity)
-
-
-# ---------------- CREATE ----------------
-
-elif page == "Create":
-
-    st.title("Start something.")
-    st.caption("Can't find anything? Create your own activity.")
-
     with st.form("create_activity"):
-
-        name = st.text_input(
-            "Activity Name",
-            max_chars=30,
-            placeholder="Anyone down for badminton?"
-        )
-
-        activity_date = st.date_input(
-            "Date",
-            min_value=date.today(),
-            value=date.today()
-        )
-
-        activity_time = st.time_input(
-            "Time",
-            value=time(15, 45)
-        )
-
-        duration = st.selectbox(
-            "Duration",
-            [30, 45, 60, 90, 120],
-            format_func=lambda x: f"{x} minutes"
-        )
-
-        about = st.text_input(
-            "Description (optional)",
-            max_chars=100
-        )
-
-        location = st.selectbox(
-            "Location",
-            LOCATIONS
-        )
-
-        category = st.selectbox(
-            "Category",
-            CATEGORIES
-        )
-
-        visibility = st.selectbox(
-            "Who can join?",
-            [
-                "School-wide",
-                "Friends-only",
-                "Invite-only"
-            ]
-        )
-
-        capacity = st.number_input(
-            "Maximum participants (0 = unlimited)",
-            min_value=0,
-            max_value=100,
-            value=0
-        )
-
-        submitted = st.form_submit_button(
-            "Create Activity Yessir",
-            use_container_width=True
-        )
+        name = st.text_input("Activity name", max_chars=30, placeholder="Anyone down for badminton?")
+        col1, col2 = st.columns(2)
+        with col1:
+            activity_date = st.date_input("Date", min_value=date.today(), value=date.today())
+            location = st.selectbox("Location", LOCATIONS)
+            category = st.selectbox("Category", CATEGORIES)
+        with col2:
+            activity_time = st.time_input("Start time", value=time(15, 45))
+            duration = st.selectbox("Duration", [30, 45, 60, 90, 120], format_func=lambda n: f"{n} minutes")
+            capacity = st.number_input("Participant limit (0 = no limit)", min_value=0, max_value=100, value=0)
+        about = st.text_input("A little more (optional)", max_chars=100)
+        visibility = st.radio("Who can see and join?", ["School-wide", "Friends-only", "Invite-only"], horizontal=True)
+        submitted = st.form_submit_button("Create activity")
 
     if submitted:
-
         errors = []
-
         if not name.strip():
-            errors.append("Activity name is required.")
-
-        if len(name.strip()) > 30:
-            errors.append("Name must be 30 characters or fewer.")
-
-        if len(about.strip()) > 100:
-            errors.append("Description must be 100 characters or fewer.")
-
-        activity_datetime = datetime.combine(
-            activity_date,
-            activity_time
-        )
-
-        if activity_datetime < datetime.now():
-            errors.append("Activity cannot be in the past.")
-
-        if errors:
-            for error in errors:
-                st.error(error)
-
-        else:
-            new_activity = {
-                "id": str(uuid.uuid4()),
-                "name": name.strip(),
-                "date": activity_date.isoformat(),
-                "time": activity_time.isoformat(),
-                "duration": duration / 60,
-                "about": about.strip(),
-                "location": location,
-                "category": category,
-                "visibility": visibility,
-                "capacity": int(capacity),
-                "creator": user,
-                "participants": []
-            }
-
-            st.session_state.activities.append(
-                new_activity
-            )
-
-            st.success("Activity created successfully!")
+            errors.append("Add an activity name.")
+        if datetime.combine(activity_date, activity_time) < datetime.now():
+            errors.append("Choose a future date and time.")
+        for error in errors:
+            st.error(error)
+        if not errors:
+            st.session_state.activities.append({
+                "id": str(uuid.uuid4()), "name": name.strip(),
+                "date": activity_date.isoformat(), "time": activity_time.isoformat(),
+                "duration": duration, "about": about.strip(),
+                "location": location, "category": category,
+                "visibility": visibility, "capacity": int(capacity),
+                "creator": user, "participants": []
+            })
+            st.success("Activity created.")
             st.session_state.page = "Discover"
             st.rerun()
 
-
-# ---------------- MY ACTIVITIES ----------------
-
+# My activities
 elif page == "My Activities":
-
+    st.caption("OUTOFCLASS?!  /  YOUR PLANS")
     st.title("My Activities")
-
-    joined = [
-        a for a in st.session_state.activities
-        if user in a["participants"]
-    ]
-
-    created = [
-        a for a in st.session_state.activities
-        if a["creator"] == user
-    ]
-
-    tab1, tab2 = st.tabs(
-        ["Joined", "Created"]
-    )
-
-    with tab1:
+    joined = [a for a in st.session_state.activities if user in a["participants"]]
+    created = [a for a in st.session_state.activities if a["creator"] == user]
+    tab_joined, tab_created = st.tabs(["Joined", "Created"])
+    with tab_joined:
         if not joined:
-            st.info("You haven't joined any activities yet.")
-
-        for activity in joined:
-            activity_card(activity)
-
-    with tab2:
+            st.write("You haven't joined anything yet.")
+        for a in sorted(joined, key=activity_start):
+            activity_row(a)
+    with tab_created:
         if not created:
-            st.info("You haven't created any activities yet.")
+            st.write("You haven't put anything out there yet.")
+        for a in sorted(created, key=activity_start):
+            activity_row(a)
 
-        for activity in created:
-            activity_card(activity)
-
-
-# ---------------- PROFILE ----------------
-
+# Profile
 elif page == "Profile":
-
-    st.title("Make it yours")
-
-    st.subheader("Your interests")
-
-    st.caption(
-        "Choose what you enjoy. "
-        "We'll use this to recommend activities."
-    )
-
-    selected = st.multiselect(
-        "Select interests",
-        INTERESTS,
-        default=st.session_state.user_interests
-    )
-
-    if st.button("Save Interests"):
+    st.caption("OUTOFCLASS?!  /  PROFILE")
+    st.title("Make it yours.")
+    st.write("Pick a few interests. They're optional, and you can change them anytime.")
+    selected = st.multiselect("Interests", INTERESTS, default=st.session_state.user_interests)
+    if st.button("Save interests"):
         st.session_state.user_interests = selected
-        st.success("Interests saved!")
-
+        st.success("Saved.")
     st.divider()
-
-    st.subheader("Your Stats")
-
-    created_count = sum(
-        1 for a in st.session_state.activities
-        if a["creator"] == user
-    )
-
-    joined_count = sum(
-        1 for a in st.session_state.activities
-        if user in a["participants"]
-    )
-
-    col1, col2 = st.columns(2)
-
-    col1.metric("Activities Created", created_count)
-    col2.metric("Activities Joined", joined_count)
-
-    st.divider()
-
-    st.caption(
-        "OutOfClass?! · Find something to do."
-    )
+    created_count = sum(a["creator"] == user for a in st.session_state.activities)
+    joined_count = sum(user in a["participants"] for a in st.session_state.activities)
+    c1, c2 = st.columns([1, 1])
+    c1.metric("Created", created_count)
+    c2.metric("Joined", joined_count)
+    st.caption("Email verification and shared accounts are not implemented in this prototype.")
