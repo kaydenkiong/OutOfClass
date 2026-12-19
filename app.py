@@ -1,110 +1,100 @@
+
 import streamlit as st
-from datetime import date, datetime
+from datetime import date, datetime, time
 
-st.title("Activity App")
-locations = ['InfoHub', 'Field', 'Atrium', 'Other']
-categories = ['Sports', 'Board/Card Games', 'Study/Homework', 'Other']
+st.set_page_config(page_title="OutOfClass?!", page_icon="🎯")
 
-#create new activity button
-if "NewActivity_click" not in st.session_state:
-    st.session_state["NewActivity_click"] = False
-NewActivity = st.button("+Create New Activity")
-if NewActivity:
-    st.session_state["NewActivity_click"] = True
+st.title("OutOfClass?!")
+st.caption("im bored gng")
 
-def NewNameCheck(NewName):
-    if NewName.strip() == "":
-        st.caption("error: text input required!")
-        return False
-    if len(NewName) > 30:
-        st.caption("error: name max 30 char")
-        return False
-    return True
-def NewDateTimeCheck(NewDate, NewTime):
-    #date input val
-    NewDate = NewDate.strip()
-    NewTime = NewTime.strip()
-    monthlist = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-    today = date.today()
-    current_time = datetime.now().time()
-    if today.year % 4 == 0:
-        monthlist[1] = 29
-    if NewDate == "":
-        st.caption("error: date input required!")
-        return False
-    if len(NewDate) != 5:
-        st.caption("error: date must be in format DD/MM, eg 17/04, year is assumed to be current year")
-        return False
-    if NewDate[2] != "/":
-        st.caption("error: date must be in format DD/MM, eg 17/04, year is assumed to be current year")
-        return False
-    if not NewDate[0:2].isdigit():
-        st.caption("error: date must be in format DD/MM, eg 17/04, year is assumed to be current year")
-        return False
-    if not NewDate[3:5].isdigit():
-        st.caption("error: date must be in format DD/MM, eg 17/04, year is assumed to be current year")
-        return False
-    day = int(NewDate[0:2])
-    month = int(NewDate[3:5])
-    if month < today.month or month > 12:
-        st.caption("error: month does not exist/month cannot be past")
-        return False
-    if (month == today.month and day < today.day) or day < 1 or day > monthlist[month - 1]:
-        st.caption("error: day does not exist/day cannot be past")
-        return False
-    
-    #time input val
-    if NewTime == "":
-        st.caption("error: time input required!")
-        return False
-    if len(NewTime) != 5:
-        st.caption("error: time must be in format 24hr HH:mm, eg 15:45")
-        return False
-    if not NewTime[0:2].isdigit():
-        st.caption("error: time must be in format 24hr HH:mm, eg 15:45")
-        return False
-    if not NewTime[3:5].isdigit():
-        st.caption("error: time must be in format 24hr HH:mm, eg 15:45")
-        return False
-    if NewTime[2] != ":":
-        st.caption("error: time must be in format 24hr HH:mm, eg 15:45")
-        return False
-    hr = int(NewTime[0:2])
-    min = int(NewTime[3:5])
-    if (day == today.day and month == today.month and hr < current_time.hour) or hr < 0 or hr > 23:
-        st.caption("error: hour does not exist/hour cannot be past")
-        return False
-    if (day == today.day and month == today.month and hr == current_time.hour and min < current_time.minute) or min < 0 or min > 59:
-        st.caption("error: minute does not exist/hour cannot be past")
-        return False
-    return True
-def NewAboutCheck(NewAbout):
-    if len(NewAbout) > 100:
-        st.caption("error: about max 100 char")
-        return False
-    return True
-def MultiChoiceCheck(NewLocation, NewCat):
-    if not NewLocation:
-        st.caption("error: location required, if other select 'Other'")
-        return False
-    if not NewCat:
-        st.caption("error: category required, if other select 'Other'")
-        return False
-    return True
+LOCATIONS = ["InfoHub", "Field", "Atrium", "Other"]
+CATEGORIES = ["Sports", "Board/Card Games", "Study/Homework", "Other"]
 
-        
-#pop up for user to fill in activity details
-if st.session_state["NewActivity_click"]:
-    NewName = st.text_input("New Activity Name: (max 30 char)")
-    NewDate = st.text_input("New Activity Date: (DD/MM, eg 17/04, year is assumed to be current year)")
-    NewTime = st.text_input("New Activity Time: (24hr HH:mm, eg 15:45)")
-    NewAbout = st.text_input("More About This Activity: (Optional, max 100 char)")
-    NewLocation = st.pills("Location:", locations)
-    NewCat = st.pills("Category:", categories)
-    Submit = st.button("Create Activity 👍")
-    if Submit:
-        newActivityInputVal = [NewNameCheck(NewName), NewDateTimeCheck(NewDate,NewTime), NewAboutCheck(NewAbout), MultiChoiceCheck(NewLocation,NewCat)]
-        newActivityCorrect = all(newActivityInputVal)
-        if newActivityCorrect:
-            st.session_state["NewActivity_click"] = False
-            st.rerun()
+# Store activities for the current session
+if "activities" not in st.session_state:
+    st.session_state.activities = []
+
+# Create activity form
+with st.form("new_activity_form"):
+    st.subheader("Create New Activity")
+
+    name = st.text_input("Activity Name (max 30 characters)")
+    activity_date = st.date_input(
+        "Activity Date",
+        min_value=date.today(),
+        value=date.today()
+    )
+    activity_time = st.time_input(
+        "Activity Time",
+        value=time(15, 45)
+    )
+    about = st.text_input("About (optional, max 100 characters)")
+
+    location = st.pills("Location", LOCATIONS, selection_mode="single")
+    category = st.pills("Category", CATEGORIES, selection_mode="single")
+
+    submitted = st.form_submit_button("Create Activity 👍")
+
+if submitted:
+    errors = []
+
+    name = name.strip()
+    about = about.strip()
+
+    if not name:
+        errors.append("Activity name is required.")
+    elif len(name) > 30:
+        errors.append("Activity name must be 30 characters or fewer.")
+
+    if len(about) > 100:
+        errors.append("About must be 100 characters or fewer.")
+
+    if not location:
+        errors.append("Please select a location.")
+
+    if not category:
+        errors.append("Please select a category.")
+
+    activity_datetime = datetime.combine(activity_date, activity_time)
+
+    if activity_datetime < datetime.now():
+        errors.append("The activity cannot be scheduled in the past.")
+
+    if errors:
+        for error in errors:
+            st.error(error)
+    else:
+        new_activity = {
+            "name": name,
+            "date": activity_date.strftime("%d/%m/%Y"),
+            "time": activity_time.strftime("%H:%M"),
+            "about": about,
+            "location": location,
+            "category": category
+        }
+
+        st.session_state.activities.append(new_activity)
+
+        st.success(f"Activity '{name}' created successfully!")
+
+# Display created activities
+st.divider()
+st.subheader("Activities")
+
+if not st.session_state.activities:
+    st.info("No activities created yet. Be the first!")
+else:
+    for activity in reversed(st.session_state.activities):
+        with st.container(border=True):
+            st.markdown(f"### {activity['name']}")
+            st.write(
+                f"📅 {activity['date']}  |  "
+                f"🕒 {activity['time']}"
+            )
+            st.write(
+                f"📍 {activity['location']}  |  "
+                f"🏷️ {activity['category']}"
+            )
+
+            if activity["about"]:
+                st.caption(activity["about"])
