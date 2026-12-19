@@ -388,7 +388,7 @@ elif page == "Create":
         )
 
         submitted = st.form_submit_button(
-            "Create Activity 👍",
+            "Create Activity Yessir",
             use_container_width=True
         )
 
