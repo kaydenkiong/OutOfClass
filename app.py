@@ -58,7 +58,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] { border:0 !important; box-shado
 div[data-testid="stMetric"] { background:transparent; border:0; padding:0; }
 .stTextInput input, .stSelectbox div[data-baseweb="select"], .stDateInput input,
 .stTimeInput input, .stNumberInput input, .stMultiSelect div[data-baseweb="select"] {
-    border-radius:3px !important; background:#FFFCF5 !important;
+    border-radius:3px !important; background:#365CFF !important;
 }
 hr { border-color:var(--line) !important; }
 div[data-testid="stRadio"] label, div[data-testid="stCheckbox"] label { font-family:'Space Grotesk',sans-serif; }
