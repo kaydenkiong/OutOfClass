@@ -269,7 +269,9 @@ def page_header(kicker, title, subtitle):
     st.title(title)
     st.markdown(subtitle)
 
-
+if "pending_page" in st.session_state:
+    st.session_state.page = st.session_state.pop("pending_page")
+    
 with st.sidebar:
     st.markdown("## OutOfClass?!")
     st.caption("Yep a lil' less dead time.")
@@ -302,6 +304,9 @@ with st.sidebar:
 page = st.session_state.page
 
 if page == "Discover":
+    if "saved_message" in st.session_state:
+        st.success(st.session_state.pop("saved_message"))
+        
     st.markdown(
         f"""
         <div class="hero">
@@ -477,8 +482,8 @@ elif page == "Create":
             }
             st.session_state.activities.append(new_activity)
             st.session_state.suggested_id = None
-            st.success("Saved. Your activity is live.")
-            st.session_state.page = "Discover"
+            st.session_state.pending_page = "Discover"
+            st.session_state.saved_message = "Saved. Your activity is live."
             st.rerun()
 
 elif page == "My Activities":
