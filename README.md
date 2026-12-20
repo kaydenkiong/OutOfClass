@@ -20,6 +20,8 @@ Ever had a free period, recess, or an afternoon after school with absolutely not
 
 OutOfClass?! tackles the problem of students having nothing meaningful or interesting to do during their free time. Instead of spending it scrolling on their phones or gaming, students can discover activities happening around school, connect with their peers, and organise their own activities.
 
+Its main purpose is to reduce boredom, encourage physical activity, strengthen social connections and promote students' well-being, aligning with UN Sustainable Development Goal 3: Good Health and Well-being.
+
 The idea is simple: turn wasted free time into something worth doing. :D
 
 ## Run Locally (if you really want to i guess bro site exists yall)
