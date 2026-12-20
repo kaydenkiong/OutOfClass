@@ -312,7 +312,7 @@ if page == "Discover":
         <div class="hero">
           <div class="hero-mark">?!</div>
           <div class="brand-kicker" style="color:{LIME};">student activity feed / SST</div>
-          <h1>{user}, ya boreddd gng??<br>Wats da move?</h1>
+          <h1>Yoo {user}, ya boreddd gng??<br>Wats da move?</h1>
           <p>Find something to do with ppl around ya.</p>
         </div>
         """,
