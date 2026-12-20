@@ -274,7 +274,7 @@ if "pending_page" in st.session_state:
     
 with st.sidebar:
     st.markdown("## OutOfClass?!")
-    st.caption("Yep a lil' less dead time.")
+    st.caption("yep a lil' less ded time.")
     st.divider()
 
     updated_name = st.text_input(
@@ -297,7 +297,7 @@ with st.sidebar:
     st.caption("Find smth to do with people around you :D")
     st.markdown(
         f'<div style="font-family:IBM Plex Mono,monospace;font-size:.65rem;'
-        f'color:{MUTED};letter-spacing:.08em;">STUDENT-DRIVEN · SST</div>',
+        f'color:{MUTED};letter-spacing:.08em;">student-driven · SST</div>',
         unsafe_allow_html=True,
     )
 
