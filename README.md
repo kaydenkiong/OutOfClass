@@ -2,7 +2,7 @@
 # OutOfClass?!
 
 A Streamlit web application that allows students to create and organise school activities.
-Website: https://outofclass.onrender.com/
+Live Website: https://outofclass.onrender.com/
 
 ## Features
 - Create new activities
