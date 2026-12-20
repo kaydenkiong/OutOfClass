@@ -272,7 +272,7 @@ def page_header(kicker, title, subtitle):
 
 with st.sidebar:
     st.markdown("## OutOfClass?!")
-    st.caption("A little less dead time.")
+    st.caption("A lil' less dead time.")
     st.divider()
 
     updated_name = st.text_input(
@@ -307,8 +307,8 @@ if page == "Discover":
         <div class="hero">
           <div class="hero-mark">?!</div>
           <div class="brand-kicker" style="color:{LIME};">STUDENT ACTIVITY FEED / SST</div>
-          <h1>I'm bored.<br>What's the move?</h1>
-          <p>Find something to do with people around you.</p>
+          <h1>I'm boreddd.<br>Wats the move bro?</h1>
+          <p>Find something to do with ppl around ya.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -332,7 +332,7 @@ if page == "Discover":
     suggested_id = st.session_state.suggested_id
     if suggested_id:
         if suggested_id == "NONE":
-            st.info("No open activities to suggest right now. Start something?")
+            st.info("No open activities to suggest right now. Start smth?")
         else:
             picked = next((a for a in st.session_state.activities if a["id"] == suggested_id), None)
             if picked and can_view(picked) and is_discoverable(picked):
@@ -389,7 +389,7 @@ if page == "Discover":
     st.caption(f"{len(feed)} ACTIVIT{'Y' if len(feed) == 1 else 'IES'} FOUND")
     if not feed:
         st.markdown(
-            '<div class="empty-state"><h3>Nothing lined up.</h3>'
+            '<div class="empty-state"><h3>Nun lined up...</h3>'
             '<p>The feed is quiet. Start something small; someone might be down.</p></div>',
             unsafe_allow_html=True,
         )
@@ -404,7 +404,7 @@ elif page == "Create":
     st.markdown(
         f'<div style="background:{COBALT};color:white;padding:.7rem 1rem;border-radius:3px;'
         f'font-family:IBM Plex Mono,monospace;font-size:.7rem;letter-spacing:.06em;">'
-        f'QUICK RULE: KEEP IT SIMPLE. CREATE IN UNDER 30 SECONDS.</div>',
+        f'SHLD TAKE U UNDER 30 SECS GNG :D.</div>',
         unsafe_allow_html=True,
     )
     st.write("")
@@ -437,13 +437,13 @@ elif page == "Create":
                 step=1,
             )
 
-        about = st.text_input("A little more (optional)", max_chars=120, placeholder="Bring your own racket.")
+        about = st.text_input("A lil' more maybe? (optional)", max_chars=120, placeholder="Bring your own racket.")
         visibility = st.radio(
             "Who can see and join?",
             ["School-wide", "Friends-only", "Invite-only"],
             horizontal=True,
         )
-        submitted = st.form_submit_button("Create activity", use_container_width=True)
+        submitted = st.form_submit_button("Create activity fr", use_container_width=True)
 
     if submitted:
         errors = []
@@ -482,7 +482,7 @@ elif page == "Create":
             st.rerun()
 
 elif page == "My Activities":
-    page_header("YOUR PLANS", "My Activities", "Your plans, all in one place.")
+    page_header("YOUR PLANS", "My Activities", "Your plans, all in one place. Is ts tuff?")
     created = [a for a in st.session_state.activities if a["creator"] == user]
     joined = [a for a in st.session_state.activities if user in a["participants"]]
 
@@ -495,7 +495,7 @@ elif page == "My Activities":
     tab_joined, tab_created = st.tabs(["Joined", "Created"])
     with tab_joined:
         if not joined:
-            st.markdown('<div class="empty-state"><h3>No plans yet.</h3><p>Find one and jump in.</p></div>', unsafe_allow_html=True)
+            st.markdown('<div class="empty-state"><h3>No plans yet.</h3><p>Find one and hop on.</p></div>', unsafe_allow_html=True)
             if st.button("Explore activities", key="explore_joined"):
                 move_to("Discover")
         else:
@@ -512,9 +512,9 @@ elif page == "My Activities":
                 render_activity(activity, show_manage=True)
 
 elif page == "Profile":
-    page_header("PROFILE", "Make it yours.", "Choose what you're into. Recommendations can use these interests.")
+    page_header("PROFILE", "Make it urs.", "Choose what you're into. Recommendations can use these stuff.")
     selected = st.multiselect(
-        "Your interests",
+        "Ya interests",
         INTERESTS,
         default=st.session_state.user_interests,
     )
@@ -537,7 +537,7 @@ elif page == "Profile":
 
     st.divider()
     st.caption(
-        "Prototype note: data is stored in Streamlit session state. "
-        "It is not a shared school-wide database. Friends-only and invite-only access "
+        "Prototype tho: data is stored in Streamlit session state. "
+        "It is not a shared school-wide database. Friends-only and invite-only access so..."
         "lists, authentication, and email verification are not implemented."
     )
