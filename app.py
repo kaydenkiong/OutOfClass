@@ -1,324 +1,538 @@
 import streamlit as st
 from datetime import date, datetime, time, timedelta
-import uuid
+from uuid import uuid4
 import random
 
-st.set_page_config(page_title="OutOfClass?!", page_icon="O", layout="wide")
+st.set_page_config(
+    page_title="OutOfClass?!",
+    page_icon="O",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
-#finally we got better style rn
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
-
-:root {
-    --paper: #F4F0E6;
-    --paper-deep: #E8E1D2;
-    --ink: #211D2B;
-    --muted: #756E79;
-    --acid: #D9FF43;
-    --coral: #FF654F;
-    --blue: #5a6fcc;
-    --line: #D6CEBE;
-}
-.stApp { background:var(--paper); color:var(--ink); }
-.block-container { max-width:1180px; padding-top:2.35rem; padding-bottom:4rem; }
-h1, h2, h3, h4 {
-    font-family:'Space Grotesk', sans-serif !important;
-    color:var(--ink) !important;
-}
-h1 { letter-spacing:-.075em !important; font-weight:700 !important; line-height:.98 !important; }
-h2 { letter-spacing:-.05em !important; font-weight:700 !important; }
-h3 { letter-spacing:-.04em !important; font-weight:600 !important; }
-p, label, .stMarkdown { font-family:'Space Grotesk', sans-serif; color:var(--ink); }
-.stCaption, small, [data-testid="stCaptionContainer"] {
-    font-family:'IBM Plex Mono', monospace !important;
-    color:var(--muted) !important; font-size:.72rem !important;
-    letter-spacing:.035em;
-}
-section[data-testid="stSidebar"] {
-    background:var(--paper-deep); border:0;
-}
-section[data-testid="stSidebar"] .block-container { padding-top:1.5rem; }
-section[data-testid="stSidebar"] h2 {
-    font-family:'Space Grotesk', sans-serif !important;
-    font-size:1.55rem !important; letter-spacing:-.07em !important;
-}
-.stButton > button, .stFormSubmitButton > button {
-    border-radius:3px !important; border:1.5px solid var(--ink) !important;
-    background:var(--ink) !important; color: #FFFFFF !important;
-    padding:.58rem 1rem; font-family:'Space Grotesk',sans-serif !important;
-    font-weight:600; box-shadow:none !important; transition:transform .12s ease, background .12s ease;
-}
-.stButton > button:hover, .stFormSubmitButton > button:hover {
-    background:var(--blue) !important; border-color:var(--blue) !important;
-    color:white !important; transform:translateY(-1px);
-}
-.stButton > button[kind="secondary"] { background:transparent !important; color:var(--ink) !important; }
-div[data-testid="stVerticalBlockBorderWrapper"] { border:0 !important; box-shadow:none !important; }
-div[data-testid="stMetric"] { background:transparent; border:0; padding:0; }
-.stTextInput input, .stSelectbox div[data-baseweb="select"], .stDateInput input,
-.stTimeInput input, .stNumberInput input, .stMultiSelect div[data-baseweb="select"] {
-    border-radius:3px !important; background:#5a6fcc !important;
-}
-.stTextInput label,
-.stSelectbox label,
-.stDateInput label,
-.stTimeInput label,
-.stNumberInput label,
-.stRadio label,
-.stMultiSelect label {
-    color: #FFFFFF !important;
-}
-hr { border-color:var(--line) !important; }
-div[data-testid="stRadio"] label, div[data-testid="stCheckbox"] label { font-family:'Space Grotesk',sans-serif; }
-[data-testid="stRadio"] [aria-checked="true"] { color:var(--blue) !important; }
-[data-testid="stProgressBar"] > div > div { background:var(--acid) !important; }
-[data-testid="stAlert"] {
-    background:#211D2B;
-    border:0;
-    border-radius:3px;
-    color:#FFFFFF !important;
-}
-
-[data-testid="stAlert"] p,
-[data-testid="stAlert"] div,
-[data-testid="stAlert"] span {
-    color:#FFFFFF !important;
-}
-</style>
-""", unsafe_allow_html=True)
+PAPER = "#F4F0E6"
+PAPER_DARK = "#E8E1D2"
+INK = "#211D2B"
+MUTED = "#756E79"
+COBALT = "#4255FF"
+LIME = "#D7FF3F"
+ORANGE = "#FF7043"
+LINE = "#D6CEBE"
 
 LOCATIONS = ["InfoHub", "Field", "Atrium", "Other"]
-CATEGORIES = ["Sports", "Board/Card Games", "Study/Homework", "Creative", "Chill", "Other"]
-INTERESTS = ["Badminton", "Basketball", "Chess", "Games", "Gym", "Music",
-              "Drawing", "Study", "Running", "Volleyball", "Coding", "Chill"]
+CATEGORIES = [
+    "Sports", "Board/Card Games", "Study/Homework",
+    "Creative", "Chill", "Other",
+]
+INTERESTS = [
+    "Badminton", "Basketball", "Chess", "Games", "Gym", "Music",
+    "Drawing", "Study", "Running", "Volleyball", "Coding", "Chill",
+]
+DURATIONS = [15, 30, 45, 60, 90, 120]
 
-for key, default in {
-    "activities": [], "user_name": "Student", "user_interests": [],
-    "page": "Discover", "suggested_id": None
-}.items():
+st.markdown(
+    f"""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+    :root {{
+      --paper: {PAPER}; --paper-dark: {PAPER_DARK}; --ink: {INK};
+      --muted: {MUTED}; --cobalt: {COBALT}; --lime: {LIME};
+      --orange: {ORANGE}; --line: {LINE};
+    }}
+    .stApp {{ background: var(--paper); color: var(--ink); }}
+    .block-container {{ max-width: 1180px; padding-top: 2rem; padding-bottom: 4rem; }}
+    h1,h2,h3,h4 {{ font-family:'Space Grotesk',sans-serif !important; color:var(--ink) !important; }}
+    h1 {{ letter-spacing:-.075em !important; line-height:.98 !important; font-weight:700 !important; }}
+    h2 {{ letter-spacing:-.055em !important; font-weight:700 !important; }}
+    h3 {{ letter-spacing:-.04em !important; font-weight:600 !important; }}
+    p, label, [data-testid="stMarkdownContainer"] {{ font-family:'Space Grotesk',sans-serif; }}
+    [data-testid="stCaptionContainer"] p, .stCaption {{
+      font-family:'IBM Plex Mono',monospace !important; color:var(--muted) !important;
+      font-size:.72rem !important; letter-spacing:.025em;
+    }}
+    section[data-testid="stSidebar"] {{ background:var(--paper-dark); border:0; }}
+    section[data-testid="stSidebar"] .block-container {{ padding-top:1.4rem; }}
+    section[data-testid="stSidebar"] h2 {{ letter-spacing:-.07em !important; }}
+    .brand-kicker {{
+      font-family:'IBM Plex Mono',monospace; font-size:.68rem; font-weight:600;
+      letter-spacing:.14em; color:var(--cobalt); text-transform:uppercase;
+      margin-bottom:.6rem;
+    }}
+    .hero {{
+      background:var(--ink); color:white; padding:1.5rem 1.6rem;
+      border-radius:4px; position:relative; overflow:hidden; margin-bottom:1.2rem;
+    }}
+    .hero h1 {{ color:white !important; margin:0; }}
+    .hero p {{ color:#E5E1EA !important; margin:.65rem 0 0 0; }}
+    .hero-mark {{
+      position:absolute; right:1.3rem; top:.45rem; color:var(--lime);
+      font-family:'Space Grotesk',sans-serif; font-size:5rem; font-weight:700;
+      letter-spacing:-.1em; line-height:1; transform:rotate(-8deg);
+    }}
+    .section-kicker {{
+      font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.1em;
+      text-transform:uppercase; color:var(--muted); margin-bottom:.25rem;
+    }}
+    .activity-name {{ font-size:1.45rem; font-weight:700; letter-spacing:-.055em; line-height:1.1; }}
+    .activity-meta {{ color:var(--muted); font-size:.88rem; }}
+    .pill {{
+      display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:.65rem;
+      letter-spacing:.04em; text-transform:uppercase; padding:.25rem .45rem;
+      background:var(--lime); color:var(--ink); border-radius:2px; font-weight:600;
+    }}
+    .pill-blue {{ background:var(--cobalt); color:white; }}
+    .pill-orange {{ background:var(--orange); color:var(--ink); }}
+    .empty-state {{
+      padding:1.4rem 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    }}
+    .stButton > button, .stFormSubmitButton > button {{
+      border-radius:3px !important; border:1.5px solid var(--ink) !important;
+      background:var(--ink) !important; color:white !important;
+      padding:.58rem .95rem; font-family:'Space Grotesk',sans-serif !important;
+      font-weight:600 !important; box-shadow:none !important;
+      transition:transform .12s ease, background .12s ease;
+    }}
+    .stButton > button:hover, .stFormSubmitButton > button:hover {{
+      background:var(--cobalt) !important; border-color:var(--cobalt) !important;
+      color:white !important; transform:translateY(-1px);
+    }}
+    .stButton > button[kind="secondary"] {{
+      background:transparent !important; color:var(--ink) !important;
+    }}
+    div[data-testid="stVerticalBlockBorderWrapper"] {{ border:0 !important; box-shadow:none !important; }}
+    div[data-testid="stMetric"] {{ background:transparent; border:0; padding:0; }}
+    div[data-testid="stMetric"] label {{ color:var(--muted) !important; }}
+    div[data-testid="stMetric"] [data-testid="stMetricValue"] {{
+      font-family:'Space Grotesk',sans-serif; letter-spacing:-.06em; color:var(--ink);
+    }}
+    .stTextInput input, .stSelectbox div[data-baseweb="select"],
+    .stDateInput input, .stTimeInput input, .stNumberInput input,
+    .stMultiSelect div[data-baseweb="select"], .stTextArea textarea {{
+      border-radius:3px !important; background:white !important; color:var(--ink) !important;
+    }}
+    .stTextInput label, .stSelectbox label, .stDateInput label,
+    .stTimeInput label, .stNumberInput label, .stRadio label,
+    .stMultiSelect label, .stTextArea label {{
+      color:var(--ink) !important; font-weight:600 !important;
+    }}
+    hr {{ border-color:var(--line) !important; }}
+    [data-testid="stAlert"] {{ border:0; border-radius:3px; }}
+    [data-testid="stProgressBar"] > div > div {{ background:var(--cobalt) !important; }}
+    div[data-testid="stTabs"] button {{ font-family:'Space Grotesk',sans-serif; }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+defaults = {
+    "activities": [],
+    "user_name": "Student",
+    "user_interests": [],
+    "page": "Discover",
+    "suggested_id": None,
+}
+for key, value in defaults.items():
     if key not in st.session_state:
-        st.session_state[key] = default
+        st.session_state[key] = value
 
-user = st.session_state.user_name
-
-
-def activity_start(activity):
-    return datetime.combine(date.fromisoformat(activity["date"]),
-                            time.fromisoformat(activity["time"]))
+user = st.session_state.user_name.strip() or "Student"
 
 
-def activity_end(activity):
-    return activity_start(activity) + timedelta(minutes=activity["duration"])
+def start_dt(activity):
+    return datetime.combine(
+        date.fromisoformat(activity["date"]),
+        time.fromisoformat(activity["time"]),
+    )
 
 
-def is_active(activity):
+def end_dt(activity):
+    return start_dt(activity) + timedelta(minutes=int(activity["duration"]))
+
+
+def status_of(activity):
+    if activity.get("status") == "cancelled":
+        return "CANCELLED"
     now = datetime.now()
-    return activity_start(activity) <= now <= activity_end(activity)
+    if start_dt(activity) <= now <= end_dt(activity):
+        return "HAPPENING NOW"
+    if start_dt(activity) > now:
+        return "UPCOMING"
+    return "ENDED"
 
 
-def is_upcoming(activity):
-    return activity_start(activity) > datetime.now()
+def is_discoverable(activity):
+    return status_of(activity) in {"UPCOMING", "HAPPENING NOW"}
 
 
-def can_view(activity):
-    if activity["visibility"] == "School-wide":
-        return True
-    return user == activity["creator"] or user in activity["participants"]
+def can_view(activity, viewer=None):
+    viewer = viewer or user
+    visibility = activity.get("visibility", "School-wide")
+    return visibility == "School-wide" or viewer == activity["creator"] or viewer in activity["participants"]
 
 
-def activity_row(activity):
-    start = activity_start(activity)
-    creator = activity["creator"]
-    participants = activity["participants"]
-    joined = user in participants
-    owner = user == creator
+def visible_activities():
+    return [a for a in st.session_state.activities if can_view(a)]
 
-    if is_active(activity):
-        status = "HAPPENING NOW"
-    elif is_upcoming(activity):
-        status = "UPCOMING"
-    else:
-        status = "ENDED"
 
-    left, right = st.columns([4, 1], vertical_alignment="center")
+def move_to(page):
+    st.session_state.page = page
+    st.rerun()
+
+
+def join_activity(activity):
+    if user == activity["creator"]:
+        return "You created this activity."
+    if user in activity["participants"]:
+        return "You're already in."
+    cap = int(activity.get("capacity", 0))
+    if cap and len(activity["participants"]) >= cap:
+        return "This activity is full."
+    if not is_discoverable(activity):
+        return "This activity is no longer open."
+    activity["participants"].append(user)
+    return "You're in. See you there!"
+
+
+def leave_activity(activity):
+    if user in activity["participants"]:
+        activity["participants"].remove(user)
+
+
+def render_activity(activity, show_manage=False, compact=False):
+    """Render a clean activity row and its available actions."""
+    status = status_of(activity)
+    owner = user == activity["creator"]
+    joined = user in activity["participants"]
+    count = len(activity["participants"])
+    capacity = int(activity.get("capacity", 0))
+    full = bool(capacity and count >= capacity)
+
+    left, right = st.columns([5, 1.15], vertical_alignment="center")
     with left:
-        st.caption(f"{status}  /  {activity['category'].upper()}")
-        st.markdown(f"### {activity['name']}")
-        st.write(f"{start.strftime('%a, %d %b · %H:%M')}  —  {activity['duration']} min")
-        st.caption(f"{activity['location']}  ·  Hosted by {creator}  ·  {activity['visibility']}")
-        if activity["about"]:
+        tag_class = "pill"
+        if status == "HAPPENING NOW":
+            tag_class = "pill-orange"
+        elif status == "CANCELLED":
+            tag_class = "pill-blue"
+        st.markdown(
+            f'<span class="{tag_class}">{status}</span> '
+            f'<span class="section-kicker">{activity["category"].upper()}</span>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(f'<div class="activity-name">{activity["name"]}</div>', unsafe_allow_html=True)
+        when = start_dt(activity).strftime("%a, %d %b · %H:%M")
+        st.markdown(
+            f'<div class="activity-meta">{when} · {activity["duration"]} min · {activity["location"]}</div>',
+            unsafe_allow_html=True,
+        )
+        st.caption(
+            f"Hosted by {activity['creator']} · {count} joined"
+            + (f" / {capacity} max" if capacity else " · no limit")
+        )
+        if activity.get("about") and not compact:
             st.write(activity["about"])
-        st.caption(f"{len(participants)} joined" + (f" / {activity['capacity']} max" if activity["capacity"] else ""))
+
     with right:
         if owner:
             st.caption("YOUR ACTIVITY")
+            if show_manage and status != "CANCELLED":
+                if st.button("Cancel", key=f"cancel_{activity['id']}", type="secondary"):
+                    activity["status"] = "cancelled"
+                    st.session_state.suggested_id = None
+                    st.rerun()
         elif joined:
-            if st.button("Leave", key=f"leave_{activity['id']}"):
-                participants.remove(user)
+            if status != "CANCELLED" and st.button("Leave", key=f"leave_{activity['id']}", type="secondary"):
+                leave_activity(activity)
                 st.rerun()
-        elif is_upcoming(activity) or is_active(activity):
-            full = activity["capacity"] and len(participants) >= activity["capacity"]
+            else:
+                st.caption("JOINED")
+        elif status in {"UPCOMING", "HAPPENING NOW"}:
             if full:
                 st.caption("FULL")
             elif st.button("Join", key=f"join_{activity['id']}"):
-                participants.append(user)
+                message = join_activity(activity)
+                st.toast(message)
                 st.rerun()
+        else:
+            st.caption("CLOSED")
     st.divider()
 
 
-# Sidebar navigation in kayden btw
+def page_header(kicker, title, subtitle):
+    st.markdown(f'<div class="brand-kicker">OUTOFCLASS?! / {kicker}</div>', unsafe_allow_html=True)
+    st.title(title)
+    st.markdown(subtitle)
+
+
 with st.sidebar:
     st.markdown("## OutOfClass?!")
     st.caption("A little less dead time.")
     st.divider()
-    name = st.text_input("Display name", value=st.session_state.user_name, max_chars=24)
-    if name.strip() and name.strip() != st.session_state.user_name:
-        st.session_state.user_name = name.strip()
-        user = name.strip()
-    page = st.radio(" ", ["Discover", "Create", "My Activities", "Profile"], label_visibility="collapsed")
-    st.session_state.page = page
+
+    updated_name = st.text_input(
+        "Display name",
+        value=st.session_state.user_name,
+        max_chars=24,
+        key="display_name_input",
+    )
+    if updated_name.strip():
+        st.session_state.user_name = updated_name.strip()
+        user = updated_name.strip()
+
+    st.radio(
+        "Navigate",
+        ["Discover", "Create", "My Activities", "Profile"],
+        key="page",
+        label_visibility="collapsed",
+    )
     st.divider()
     st.caption("Find something to do with people around you.")
-
-# Discover cuz why not
-if page == "Discover":
-    st.markdown("<div style='max-width:760px'>", unsafe_allow_html=True)
     st.markdown(
-        "<div style='font-family:IBM Plex Mono,monospace;font-size:11px;"
-        "font-weight:600;letter-spacing:.12em;color:#5a6fcc;margin-bottom:12px;'>"
-        "OUTOFCLASS?!  /  STUDENT ACTIVITY FEED</div>",
-        unsafe_allow_html=True
+        f'<div style="font-family:IBM Plex Mono,monospace;font-size:.65rem;'
+        f'color:{MUTED};letter-spacing:.08em;">STUDENT-DRIVEN · SST</div>',
+        unsafe_allow_html=True,
     )
-    st.title("I'm so bored gng?")
-    st.markdown("Find something to do with people around you.")
-    st.markdown("</div>", unsafe_allow_html=True)
 
-    if st.button("Surprise me"):
-        candidates = [a for a in st.session_state.activities
-                      if can_view(a) and (is_active(a) or is_upcoming(a))
-                      and user not in a["participants"] and a["creator"] != user]
-        st.session_state.suggested_id = random.choice(candidates)["id"] if candidates else None
-    if st.session_state.suggested_id:
-        pick = next((a for a in st.session_state.activities
-                     if a["id"] == st.session_state.suggested_id), None)
-        if pick and can_view(pick):
-            st.info(f"Try **{pick['name']}** at {pick['location']} · {activity_start(pick).strftime('%H:%M')}")
+page = st.session_state.page
+
+if page == "Discover":
+    st.markdown(
+        f"""
+        <div class="hero">
+          <div class="hero-mark">?!</div>
+          <div class="brand-kicker" style="color:{LIME};">STUDENT ACTIVITY FEED / SST</div>
+          <h1>I'm bored.<br>What's the move?</h1>
+          <p>Find something to do with people around you.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    top_a, top_b = st.columns([4, 1], vertical_alignment="center")
+    with top_a:
+        st.markdown("### Find your next thing")
+    with top_b:
+        if st.button("Surprise me", use_container_width=True):
+            options = [
+                a for a in visible_activities()
+                if is_discoverable(a)
+                and user not in a["participants"]
+                and a["creator"] != user
+                and not (a.get("capacity") and len(a["participants"]) >= a["capacity"])
+            ]
+            st.session_state.suggested_id = random.choice(options)["id"] if options else "NONE"
+            st.rerun()
+
+    suggested_id = st.session_state.suggested_id
+    if suggested_id:
+        if suggested_id == "NONE":
+            st.info("No open activities to suggest right now. Start something?")
         else:
-            st.caption("No open activities to suggest right now. Start one?")
-    elif st.session_state.suggested_id is None and "surprise_clicked" in st.session_state:
-        st.caption("No open activities right now. Start one?")
+            picked = next((a for a in st.session_state.activities if a["id"] == suggested_id), None)
+            if picked and can_view(picked) and is_discoverable(picked):
+                st.markdown(
+                    f'<div style="background:{LIME};padding:.8rem 1rem;border-radius:3px;'
+                    f'color:{INK};font-weight:600;">TRY THIS → {picked["name"]} · '
+                    f'{picked["location"]} · {start_dt(picked).strftime("%H:%M")}</div>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.caption("That suggestion is no longer available. Try again.")
 
     st.divider()
-    st.markdown("### Find your next thing")
-    c1, c2, c3 = st.columns([1.2, 1, 1])
-    with c1:
-        time_filter = st.selectbox("Time", ["Any time", "Happening now", "Next 30 min", "Next hour", "After school"])
-    with c2:
+    f1, f2, f3, f4 = st.columns([1.2, 1, 1, 1.2])
+    with f1:
+        time_filter = st.selectbox(
+            "When", ["Any time", "Happening now", "Next 30 min", "Next hour", "After school"]
+        )
+    with f2:
         category_filter = st.selectbox("Category", ["All"] + CATEGORIES)
-    with c3:
+    with f3:
         location_filter = st.selectbox("Location", ["All"] + LOCATIONS)
+    with f4:
+        sort_filter = st.selectbox("Sort", ["Soonest", "Recently created", "Most spaces"])
 
     now = datetime.now()
-    feed = [a for a in st.session_state.activities if can_view(a) and (is_active(a) or is_upcoming(a))]
+    feed = [a for a in visible_activities() if is_discoverable(a)]
+
     if time_filter == "Happening now":
-        feed = [a for a in feed if is_active(a)]
+        feed = [a for a in feed if status_of(a) == "HAPPENING NOW"]
     elif time_filter == "Next 30 min":
-        feed = [a for a in feed if now <= activity_start(a) <= now + timedelta(minutes=30)]
+        feed = [a for a in feed if now <= start_dt(a) <= now + timedelta(minutes=30)]
     elif time_filter == "Next hour":
-        feed = [a for a in feed if now <= activity_start(a) <= now + timedelta(hours=1)]
+        feed = [a for a in feed if now <= start_dt(a) <= now + timedelta(hours=1)]
     elif time_filter == "After school":
-        feed = [a for a in feed if activity_start(a).hour >= 14]
+        feed = [a for a in feed if start_dt(a).hour >= 14]
+
     if category_filter != "All":
         feed = [a for a in feed if a["category"] == category_filter]
     if location_filter != "All":
         feed = [a for a in feed if a["location"] == location_filter]
-    feed.sort(key=activity_start)
 
+    if sort_filter == "Soonest":
+        feed.sort(key=start_dt)
+    elif sort_filter == "Recently created":
+        feed.sort(key=lambda a: a.get("created_at", ""), reverse=True)
+    else:
+        feed.sort(
+            key=lambda a: (int(a.get("capacity", 0)) - len(a["participants"]))
+            if int(a.get("capacity", 0)) else 9999,
+            reverse=True,
+        )
+
+    st.caption(f"{len(feed)} ACTIVIT{'Y' if len(feed) == 1 else 'IES'} FOUND")
     if not feed:
-        st.markdown("## Nothing lined up.")
-        st.write("The feed is quiet for now. Start something small; someone might be down.")
+        st.markdown(
+            '<div class="empty-state"><h3>Nothing lined up.</h3>'
+            '<p>The feed is quiet. Start something small; someone might be down.</p></div>',
+            unsafe_allow_html=True,
+        )
         if st.button("Create an activity"):
-            st.session_state.page = "Create"
-            st.rerun()
+            move_to("Create")
     else:
         for activity in feed:
-            activity_row(activity)
+            render_activity(activity)
 
-# Create yea obv
 elif page == "Create":
-    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#5a6fcc;'>OUTOFCLASS?!  /  CREATE</div>", unsafe_allow_html=True)
-    st.title("Start something.")
-    st.write("Can't find anything? Put a plan out there.")
-    st.divider()
+    page_header("CREATE", "Start something.", "Can't find anything? Put a plan out there.")
+    st.markdown(
+        f'<div style="background:{COBALT};color:white;padding:.7rem 1rem;border-radius:3px;'
+        f'font-family:IBM Plex Mono,monospace;font-size:.7rem;letter-spacing:.06em;">'
+        f'QUICK RULE: KEEP IT SIMPLE. CREATE IN UNDER 30 SECONDS.</div>',
+        unsafe_allow_html=True,
+    )
+    st.write("")
 
-    with st.form("create_activity"):
-        name = st.text_input("Activity name", max_chars=30, placeholder="Anyone down for badminton?")
+    with st.form("create_activity_form", clear_on_submit=True):
+        activity_name = st.text_input(
+            "Add activity name",
+            max_chars=40,
+            placeholder="Anyone down for badminton?",
+        )
+
         col1, col2 = st.columns(2)
         with col1:
             activity_date = st.date_input("Date", min_value=date.today(), value=date.today())
             location = st.selectbox("Location", LOCATIONS)
             category = st.selectbox("Category", CATEGORIES)
         with col2:
-            activity_time = st.time_input("Start time", value=time(15, 45))
-            duration = st.selectbox("Duration", [30, 45, 60, 90, 120], format_func=lambda n: f"{n} minutes")
-            capacity = st.number_input("Participant limit (0 = no limit)", min_value=0, max_value=100, value=0)
-        about = st.text_input("A little more (optional)", max_chars=100)
-        visibility = st.radio("Who can see and join?", ["School-wide", "Friends-only", "Invite-only"], horizontal=True)
-        submitted = st.form_submit_button("Create activity")
+            activity_time = st.time_input("Start time", value=time(15, 45), step=900)
+            duration = st.selectbox(
+                "Duration",
+                DURATIONS,
+                index=1,
+                format_func=lambda minutes: f"{minutes} minutes",
+            )
+            capacity = st.number_input(
+                "Participant limit (0 = no limit)",
+                min_value=0,
+                max_value=100,
+                value=0,
+                step=1,
+            )
+
+        about = st.text_input("A little more (optional)", max_chars=120, placeholder="Bring your own racket.")
+        visibility = st.radio(
+            "Who can see and join?",
+            ["School-wide", "Friends-only", "Invite-only"],
+            horizontal=True,
+        )
+        submitted = st.form_submit_button("Create activity", use_container_width=True)
 
     if submitted:
         errors = []
-        if not name.strip():
+        proposed_start = datetime.combine(activity_date, activity_time)
+        if not activity_name.strip():
             errors.append("Add an activity name.")
-        if datetime.combine(activity_date, activity_time) < datetime.now():
+        if proposed_start <= datetime.now():
             errors.append("Choose a future date and time.")
-        for error in errors:
-            st.error(error)
-        if not errors:
-            st.session_state.activities.append({
-                "id": str(uuid.uuid4()), "name": name.strip(),
-                "date": activity_date.isoformat(), "time": activity_time.isoformat(),
-                "duration": duration, "about": about.strip(),
-                "location": location, "category": category,
-                "visibility": visibility, "capacity": int(capacity),
-                "creator": user, "participants": []
-            })
-            st.success("Activity created.")
+        if int(capacity) < 0:
+            errors.append("Participant limit cannot be negative.")
+
+        if errors:
+            for error in errors:
+                st.error(error)
+        else:
+            new_activity = {
+                "id": str(uuid4()),
+                "name": activity_name.strip(),
+                "date": activity_date.isoformat(),
+                "time": activity_time.isoformat(),
+                "duration": int(duration),
+                "about": about.strip(),
+                "location": location,
+                "category": category,
+                "visibility": visibility,
+                "capacity": int(capacity),
+                "creator": user,
+                "participants": [],
+                "status": "open",
+                "created_at": datetime.now().isoformat(timespec="seconds"),
+            }
+            st.session_state.activities.append(new_activity)
+            st.session_state.suggested_id = None
+            st.success("Saved. Your activity is live.")
             st.session_state.page = "Discover"
             st.rerun()
 
-# My activities???
 elif page == "My Activities":
-    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#5a6fcc;'>OUTOFCLASS?!  /  YOUR PLANS</div>", unsafe_allow_html=True)
-    st.title("My Activities")
-    joined = [a for a in st.session_state.activities if user in a["participants"]]
+    page_header("YOUR PLANS", "My Activities", "Your plans, all in one place.")
     created = [a for a in st.session_state.activities if a["creator"] == user]
+    joined = [a for a in st.session_state.activities if user in a["participants"]]
+
+    total_col, joined_col, created_col = st.columns(3)
+    total_col.metric("Total plans", len(set(a["id"] for a in created + joined)))
+    joined_col.metric("Joined", len(joined))
+    created_col.metric("Created", len(created))
+    st.divider()
+
     tab_joined, tab_created = st.tabs(["Joined", "Created"])
     with tab_joined:
         if not joined:
-            st.write("You haven't joined anything yet.")
-        for a in sorted(joined, key=activity_start):
-            activity_row(a)
+            st.markdown('<div class="empty-state"><h3>No plans yet.</h3><p>Find one and jump in.</p></div>', unsafe_allow_html=True)
+            if st.button("Explore activities", key="explore_joined"):
+                move_to("Discover")
+        else:
+            for activity in sorted(joined, key=start_dt):
+                render_activity(activity, show_manage=False)
+
     with tab_created:
         if not created:
-            st.write("You haven't put anything out there yet.")
-        for a in sorted(created, key=activity_start):
-            activity_row(a)
+            st.markdown('<div class="empty-state"><h3>You haven't hosted anything.</h3><p>Start something for your people.</p></div>', unsafe_allow_html=True)
+            if st.button("Create your first activity", key="create_first"):
+                move_to("Create")
+        else:
+            for activity in sorted(created, key=start_dt):
+                render_activity(activity, show_manage=True)
 
-# Profile stuf ig
 elif page == "Profile":
-    st.markdown("<div style='font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:#5a6fcc;'>OUTOFCLASS?!  /  PROFILE</div>", unsafe_allow_html=True)
-    st.title("Make it yours.")
-    st.write("Pick a few interests. They're optional, and you can change them anytime.")
-    selected = st.multiselect("Interests", INTERESTS, default=st.session_state.user_interests)
+    page_header("PROFILE", "Make it yours.", "Choose what you're into. Recommendations can use these interests.")
+    selected = st.multiselect(
+        "Your interests",
+        INTERESTS,
+        default=st.session_state.user_interests,
+    )
     if st.button("Save interests"):
         st.session_state.user_interests = selected
         st.success("Saved.")
+
     st.divider()
     created_count = sum(a["creator"] == user for a in st.session_state.activities)
     joined_count = sum(user in a["participants"] for a in st.session_state.activities)
-    c1, c2 = st.columns([1, 1])
-    c1.metric("Created", created_count)
-    c2.metric("Joined", joined_count)
-    st.caption("Email verification and shared accounts are not implemented in this prototype.")
+    c1, c2 = st.columns(2)
+    c1.metric("Activities created", created_count)
+    c2.metric("Activities joined", joined_count)
+
+    st.markdown("### Your interests")
+    if selected:
+        st.write(" · ".join(selected))
+    else:
+        st.caption("No interests selected yet.")
+
+    st.divider()
+    st.caption(
+        "Prototype note: data is stored in Streamlit session state. "
+        "It is not a shared school-wide database. Friends-only and invite-only access "
+        "lists, authentication, and email verification are not implemented."
+    )
