@@ -41,21 +41,39 @@ streamlit run app.py
 ### Project Lead & Lead Developer
 
 **Kayden Kiong Kai Teng**
-- Led the overall vision, direction and development of OutOfClass?!
+
+- Led the overall vision, direction, development and coordination of OutOfClass?!
 - Designed and implemented the core application functionality.
 - Developed the user interface, visual identity and styling.
 - Managed application logic, input validation and feature implementation.
 - Oversaw technical decisions, code refinement and overall project integration.
+- Created and shared the coursework planning template.
+- Led problem ideation, UNSDG analysis and solution selection.
+- Developed the design criteria and application interaction flowchart.
+- Conducted additional market scan research.
+- Finalised the coursework ideation spreadsheet and project management board.
+- Oversaw final coursework review, adjustments and submission.
 
 ### Co-Developers
 
 **Trevan Kwok**
+
 - Contributed to the development of the application.
+- Conducted and completed the market scan.
+- Planned and annotated the empathy map.
+- Improved the background research write-up.
 
 **Rayden Chew**
+
 - Contributed to the development of the application.
+- Completed and uploaded the application flowchart.
+
+### Collaborative Contributions
+
+All members contributed to group discussions, problem analysis, ideation, solution development, research findings, feature planning, design reviews and final coursework refinement.
 
 ### Built With
+
 - Python
 - Streamlit
 
