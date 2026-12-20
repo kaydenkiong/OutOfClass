@@ -4,8 +4,8 @@ from uuid import uuid4
 import random
 
 # ============================================================
-# OUTOFCLASS?! — Student activity discovery
-# A polished, single-session Streamlit prototype.
+# OUTOFCLASS?!
+# :D
 # ============================================================
 
 st.set_page_config(
@@ -15,7 +15,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ---------------------------- BRAND --------------------------
 PAPER = "#F4F0E6"
 PAPER_DARK = "#E8E1D2"
 INK = "#211D2B"
@@ -131,7 +130,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ------------------------ SESSION STATE ----------------------
 defaults = {
     "activities": [],
     "user_name": "Student",
@@ -146,7 +144,6 @@ for key, value in defaults.items():
 user = st.session_state.user_name.strip() or "Student"
 
 
-# ------------------------- UTILITIES ------------------------
 def start_dt(activity):
     return datetime.combine(
         date.fromisoformat(activity["date"]),
@@ -176,7 +173,6 @@ def is_discoverable(activity):
 def can_view(activity, viewer=None):
     viewer = viewer or user
     visibility = activity.get("visibility", "School-wide")
-    # Prototype limitation: friends/invite lists are not implemented.
     return visibility == "School-wide" or viewer == activity["creator"] or viewer in activity["participants"]
 
 
@@ -274,7 +270,6 @@ def page_header(kicker, title, subtitle):
     st.markdown(subtitle)
 
 
-# -------------------------- SIDEBAR -------------------------
 with st.sidebar:
     st.markdown("## OutOfClass?!")
     st.caption("A little less dead time.")
@@ -306,7 +301,6 @@ with st.sidebar:
 
 page = st.session_state.page
 
-# -------------------------- DISCOVER ------------------------
 if page == "Discover":
     st.markdown(
         f"""
@@ -405,7 +399,6 @@ if page == "Discover":
         for activity in feed:
             render_activity(activity)
 
-# --------------------------- CREATE -------------------------
 elif page == "Create":
     page_header("CREATE", "Start something.", "Can't find anything? Put a plan out there.")
     st.markdown(
@@ -488,7 +481,6 @@ elif page == "Create":
             st.session_state.page = "Discover"
             st.rerun()
 
-# ------------------------ MY ACTIVITIES ---------------------
 elif page == "My Activities":
     page_header("YOUR PLANS", "My Activities", "Your plans, all in one place.")
     created = [a for a in st.session_state.activities if a["creator"] == user]
@@ -519,7 +511,6 @@ elif page == "My Activities":
             for activity in sorted(created, key=start_dt):
                 render_activity(activity, show_manage=True)
 
-# --------------------------- PROFILE ------------------------
 elif page == "Profile":
     page_header("PROFILE", "Make it yours.", "Choose what you're into. Recommendations can use these interests.")
     selected = st.multiselect(
