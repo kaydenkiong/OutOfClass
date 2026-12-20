@@ -394,7 +394,7 @@ if page == "Discover":
     st.caption(f"{len(feed)} activit{'y' if len(feed) == 1 else 'ies'} found{' :C' if len(feed) == 0 else ''}")
     if not feed:
         st.markdown(
-            '<div class="empty-state"><h3>Nun lined up...</h3>'
+            '<div class="empty-state"><h3>Yea nun' lined up lwk...</h3>'
             '<p>The feed is quiet. Start a small somethin; sum1 might be down yk.</p></div>',
             unsafe_allow_html=True,
         )
@@ -409,7 +409,7 @@ elif page == "Create":
     st.markdown(
         f'<div style="background:{COBALT};color:white;padding:.7rem 1rem;border-radius:3px;'
         f'font-family:IBM Plex Mono,monospace;font-size:.7rem;letter-spacing:.06em;">'
-        f'SHLD TAKE U UNDER 30 SECS GNG :D.</div>',
+        f'shld take u under 30 secs gng :D.</div>',
         unsafe_allow_html=True,
     )
     st.write("")
