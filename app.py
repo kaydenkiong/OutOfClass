@@ -45,7 +45,7 @@ section[data-testid="stSidebar"] h2 {
 }
 .stButton > button, .stFormSubmitButton > button {
     border-radius:3px !important; border:1.5px solid var(--ink) !important;
-    background:var(--ink) !important; color:var(--paper) !important;
+    background:var(--ink) !important; color: #FFFFFF !important;
     padding:.58rem 1rem; font-family:'Space Grotesk',sans-serif !important;
     font-weight:600; box-shadow:none !important; transition:transform .12s ease, background .12s ease;
 }
@@ -60,19 +60,30 @@ div[data-testid="stMetric"] { background:transparent; border:0; padding:0; }
 .stTimeInput input, .stNumberInput input, .stMultiSelect div[data-baseweb="select"] {
     border-radius:3px !important; background:#5a6fcc !important;
 }
+.stTextInput label,
+.stSelectbox label,
+.stDateInput label,
+.stTimeInput label,
+.stNumberInput label,
+.stRadio label,
+.stMultiSelect label {
+    color: #FFFFFF !important;
+}
 hr { border-color:var(--line) !important; }
 div[data-testid="stRadio"] label, div[data-testid="stCheckbox"] label { font-family:'Space Grotesk',sans-serif; }
 [data-testid="stRadio"] [aria-checked="true"] { color:var(--blue) !important; }
 [data-testid="stProgressBar"] > div > div { background:var(--acid) !important; }
-[data-testid="stAlert"] { background:#EAE5D9; border:0; border-radius:3px; color:var(--ink); }
-/* Success message: white text, green background */
-div[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
-    background: #D9FF43 !important;
-    color: #FFFFFF !important;
+[data-testid="stAlert"] {
+    background:#211D2B;
+    border:0;
+    border-radius:3px;
+    color:#FFFFFF !important;
 }
 
-div[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) p {
-    color: #FFFFFF !important;
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] div,
+[data-testid="stAlert"] span {
+    color:#FFFFFF !important;
 }
 </style>
 """, unsafe_allow_html=True)
