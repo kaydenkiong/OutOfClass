@@ -5,7 +5,7 @@ import random
 
 # ============================================================
 # OUTOFCLASS?!
-# :D
+# Kayden was here :D
 # ============================================================
 
 st.set_page_config(
@@ -294,7 +294,7 @@ with st.sidebar:
         label_visibility="collapsed",
     )
     st.divider()
-    st.caption("Find something to do with people around you.")
+    st.caption("Find smth to do with people around you :D")
     st.markdown(
         f'<div style="font-family:IBM Plex Mono,monospace;font-size:.65rem;'
         f'color:{MUTED};letter-spacing:.08em;">STUDENT-DRIVEN · SST</div>',
@@ -311,8 +311,8 @@ if page == "Discover":
         f"""
         <div class="hero">
           <div class="hero-mark">?!</div>
-          <div class="brand-kicker" style="color:{LIME};">STUDENT ACTIVITY FEED / SST</div>
-          <h1>I'm boreddd.<br>Wats da move boi?</h1>
+          <div class="brand-kicker" style="color:{LIME};">student activity feed / SST</div>
+          <h1>{user}, ya boreddd gng??<br>Wats da move?</h1>
           <p>Find something to do with ppl around ya.</p>
         </div>
         """,
@@ -321,7 +321,7 @@ if page == "Discover":
 
     top_a, top_b = st.columns([4, 1], vertical_alignment="center")
     with top_a:
-        st.markdown("### Find ur next thingy")
+        st.markdown("### Find ur next thing")
     with top_b:
         if st.button("Surprise me", use_container_width=True):
             options = [
@@ -337,7 +337,7 @@ if page == "Discover":
     suggested_id = st.session_state.suggested_id
     if suggested_id:
         if suggested_id == "NONE":
-            st.info("No open activities to suggest right now. Start smth?")
+            st.info("No open activities to suggest right now. Wanna start smth?")
         else:
             picked = next((a for a in st.session_state.activities if a["id"] == suggested_id), None)
             if picked and can_view(picked) and is_discoverable(picked):
@@ -391,7 +391,7 @@ if page == "Discover":
             reverse=True,
         )
 
-    st.caption(f"{len(feed)} ACTIVIT{'Y' if len(feed) == 1 else 'IES'} FOUND")
+    st.caption(f"{len(feed)} activit{'y' if len(feed) == 1 else 'ies'} found{' :C' if len(feed) == 0}")
     if not feed:
         st.markdown(
             '<div class="empty-state"><h3>Nun lined up...</h3>'
@@ -427,7 +427,16 @@ elif page == "Create":
             location = st.selectbox("Location", LOCATIONS)
             category = st.selectbox("Category", CATEGORIES)
         with col2:
-            activity_time = st.time_input("Start time", value=time(15, 45), step=900)
+            now = datetime.now()
+            default_start = now + timedelta(hours=1)
+            minutes = (default_start.minute + 14) // 15 * 15
+            default_start = default_start.replace(minute=0, second=0, microsecond=0) + timedelta(minutes=minutes)
+            
+            activity_time = st.time_input(
+                "Start time",
+                value=default_start.time(),
+                step=900,
+            )
             duration = st.selectbox(
                 "Duration",
                 DURATIONS,
@@ -442,7 +451,7 @@ elif page == "Create":
                 step=1,
             )
 
-        about = st.text_input("A lil' more maybe? (optional)", max_chars=120, placeholder="Bring your own racket.")
+        about = st.text_input("A lil' more maybe? (optional)", max_chars=120, placeholder="Bring ya own racket.")
         visibility = st.radio(
             "Who can see and join?",
             ["School-wide", "Friends-only", "Invite-only"],
@@ -458,7 +467,7 @@ elif page == "Create":
         if proposed_start <= datetime.now():
             errors.append("Choose a future date and time.")
         if int(capacity) < 0:
-            errors.append("Participant limit cannot be negative.")
+            errors.append("Nuh uh no negatives here.")
 
         if errors:
             for error in errors:
@@ -483,11 +492,11 @@ elif page == "Create":
             st.session_state.activities.append(new_activity)
             st.session_state.suggested_id = None
             st.session_state.pending_page = "Discover"
-            st.session_state.saved_message = "Saved. Your activity is live."
+            st.session_state.saved_message = "Saved!! Ur activity is live :D"
             st.rerun()
 
 elif page == "My Activities":
-    page_header("YOUR PLANS", "My Activities", "Your plans, all in one place. Is ts tuff?")
+    page_header("YOUR PLANS", "My Activities", "Ur plans, all in one place. Is ts tuff?")
     created = [a for a in st.session_state.activities if a["creator"] == user]
     joined = [a for a in st.session_state.activities if user in a["participants"]]
 
@@ -509,8 +518,8 @@ elif page == "My Activities":
 
     with tab_created:
         if not created:
-            st.markdown("<div class=\"empty-state\"><h3>You haven't hosted anything.</h3><p>Start something for your people.</p></div>", unsafe_allow_html=True)
-            if st.button("Create your first activity", key="create_first"):
+            st.markdown("<div class=\"empty-state\"><h3>You haven't hosted anything.</h3><p>Start something for ur ppl.</p></div>", unsafe_allow_html=True)
+            if st.button("Create ur first activity", key="create_first"):
                 move_to("Create")
         else:
             for activity in sorted(created, key=start_dt):
@@ -538,11 +547,11 @@ elif page == "Profile":
     if selected:
         st.write(" · ".join(selected))
     else:
-        st.caption("No interests selected yet.")
+        st.caption("Welp no interests selected yet.")
 
     st.divider()
     st.caption(
         "Prototype tho: data is stored in Streamlit session state. "
-        "It is not a shared school-wide database. Friends-only and invite-only access so..."
-        "lists, authentication, and email verification are not implemented."
+        "It is not a shared school-wide database. Friends-only and invite-only access so... "
+        "lists, authentication, and email verification are not implemented yea."
     )
