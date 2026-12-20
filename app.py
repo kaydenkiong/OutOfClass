@@ -391,7 +391,7 @@ if page == "Discover":
             reverse=True,
         )
 
-    st.caption(f"{len(feed)} activit{'y' if len(feed) == 1 else 'ies'} found{' :C' if len(feed) == 0}")
+    st.caption(f"{len(feed)} activit{'y' if len(feed) == 1 else 'ies'} found{' :C' if len(feed) == 0 else ''}")
     if not feed:
         st.markdown(
             '<div class="empty-state"><h3>Nun lined up...</h3>'
