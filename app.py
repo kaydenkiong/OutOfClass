@@ -395,7 +395,7 @@ if page == "Discover":
     if not feed:
         st.markdown(
             '<div class="empty-state"><h3>Nun lined up...</h3>'
-            '<p>The feed is quiet. Start something small; sum1 might be down.</p></div>',
+            '<p>The feed is quiet. Start a small somethin; sum1 might be down yk.</p></div>',
             unsafe_allow_html=True,
         )
         if st.button("Create an activity"):
