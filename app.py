@@ -187,14 +187,14 @@ def move_to(page):
 
 def join_activity(activity):
     if user == activity["creator"]:
-        return "You created this activity."
+        return "YOU created this activity."
     if user in activity["participants"]:
-        return "You're already in."
+        return "You're already in lol."
     cap = int(activity.get("capacity", 0))
     if cap and len(activity["participants"]) >= cap:
-        return "This activity is full."
+        return "This activity is full :("
     if not is_discoverable(activity):
-        return "This activity is no longer open."
+        return "This activity is no longer open :("
     activity["participants"].append(user)
     return "You're in. See you there!"
 
@@ -272,7 +272,7 @@ def page_header(kicker, title, subtitle):
 
 with st.sidebar:
     st.markdown("## OutOfClass?!")
-    st.caption("A lil' less dead time.")
+    st.caption("Yep a lil' less dead time.")
     st.divider()
 
     updated_name = st.text_input(
@@ -307,7 +307,7 @@ if page == "Discover":
         <div class="hero">
           <div class="hero-mark">?!</div>
           <div class="brand-kicker" style="color:{LIME};">STUDENT ACTIVITY FEED / SST</div>
-          <h1>I'm boreddd.<br>Wats the move bro?</h1>
+          <h1>I'm boreddd.<br>Wats da move boi?</h1>
           <p>Find something to do with ppl around ya.</p>
         </div>
         """,
@@ -316,7 +316,7 @@ if page == "Discover":
 
     top_a, top_b = st.columns([4, 1], vertical_alignment="center")
     with top_a:
-        st.markdown("### Find your next thing")
+        st.markdown("### Find ur next thingy")
     with top_b:
         if st.button("Surprise me", use_container_width=True):
             options = [
@@ -390,7 +390,7 @@ if page == "Discover":
     if not feed:
         st.markdown(
             '<div class="empty-state"><h3>Nun lined up...</h3>'
-            '<p>The feed is quiet. Start something small; someone might be down.</p></div>',
+            '<p>The feed is quiet. Start something small; sum1 might be down.</p></div>',
             unsafe_allow_html=True,
         )
         if st.button("Create an activity"):
@@ -495,7 +495,7 @@ elif page == "My Activities":
     tab_joined, tab_created = st.tabs(["Joined", "Created"])
     with tab_joined:
         if not joined:
-            st.markdown('<div class="empty-state"><h3>No plans yet.</h3><p>Find one and hop on.</p></div>', unsafe_allow_html=True)
+            st.markdown('<div class="empty-state"><h3>Urm no plans yet.</h3><p>Find one and hop on.</p></div>', unsafe_allow_html=True)
             if st.button("Explore activities", key="explore_joined"):
                 move_to("Discover")
         else:
