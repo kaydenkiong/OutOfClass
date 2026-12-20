@@ -65,6 +65,15 @@ div[data-testid="stRadio"] label, div[data-testid="stCheckbox"] label { font-fam
 [data-testid="stRadio"] [aria-checked="true"] { color:var(--blue) !important; }
 [data-testid="stProgressBar"] > div > div { background:var(--acid) !important; }
 [data-testid="stAlert"] { background:#EAE5D9; border:0; border-radius:3px; color:var(--ink); }
+/* Success message: white text, green background */
+div[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
+    background: #D9FF43 !important;
+    color: #FFFFFF !important;
+}
+
+div[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) p {
+    color: #FFFFFF !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
