@@ -394,7 +394,7 @@ if page == "Discover":
     st.caption(f"{len(feed)} activit{'y' if len(feed) == 1 else 'ies'} found{' :C' if len(feed) == 0 else ''}")
     if not feed:
         st.markdown(
-            "<div class="empty-state"><h3>Yea nun' lined up lwk...</h3>"
+            '<div class="empty-state"><h3>Yea nun lined up lwk...</h3>'
             '<p>The feed is quiet. Start a small somethin; sum1 might be down yk.</p></div>',
             unsafe_allow_html=True,
         )
