@@ -4,10 +4,8 @@ A student-driven activity discovery and organisation app built with Streamlit. M
 
 **Live Website:** https://outofclass.onrender.com/
 
-**Is This Tuff??**
-
-## Features
-- Create and organise school activities
+## Features :D
+- Create / find school activities
 - Set activity names, dates and times
 - Choose activity locations
 - Select activity categories
@@ -18,13 +16,13 @@ A student-driven activity discovery and organisation app built with Streamlit. M
 
 Ever had a free period, recess, or an afternoon after school with absolutely nothing to do?
 
-OutOfClass?! tackles the problem of students having nothing meaningful or interesting to do during their free time. Instead of spending it scrolling on their phones or gaming, students can discover activities happening around school, connect with their peers, and organise their own activities.
+OutOfClass?! tackles the problem of students having nothing interesting to do during free time. Instead of spending it scrolling / gaming, they can discover activities happening around school, connect with their peers & organise their own activities.
 
-Its main purpose is to reduce boredom, encourage physical activity, strengthen social connections and promote students' well-being, aligning with UN Sustainable Development Goal 3: Good Health and Well-being.
+Purpose: reduce boredom, strengthen social connections; aligning with UN Sustainable Development Goal 3: Good Health and Well-being.
 
 The idea is simple: turn wasted free time into something worth doing. :D
 
-## Run Locally (if you really want to i guess bro site exists yall)
+## Run Locally (if u really want ig)
 
 Install dependencies:
 
@@ -38,7 +36,7 @@ Run the application:
 streamlit run app.py
 ```
 
-## Credits
+## Credits (yessir)
 
 ### Project Lead & Lead Developer
 
@@ -74,7 +72,7 @@ streamlit run app.py
 
 All members contributed to group discussions, problem analysis, ideation, solution development, research findings, feature planning, design reviews and final coursework refinement.
 
-### Built With
+### Built With...
 
 - Python
 - Streamlit
