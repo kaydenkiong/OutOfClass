@@ -15,14 +15,14 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-paper = "#f4f0e6"
-paper_dark = "#e8e1d2"
-ink = "#211d2b"
-muted = "#756e79"
-cobalt = "#4255ff"
-lime = "#d7ff3f"
-orange = "#ff7043"
-line = "#d6cebe"
+PAPER = "#F4F0E6"
+PAPER_DARK = "#E8E1D2"
+INK = "#211D2B"
+MUTED = "#756E79"
+COBALT = "#4255FF"
+LIME = "#D7FF3F"
+ORANGE = "#FF7043"
+LINE = "#D6CEBE"
 
 locations = ["infohub", "field", "atrium", "other"]
 categories = [
