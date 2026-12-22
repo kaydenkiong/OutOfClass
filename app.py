@@ -127,7 +127,7 @@ st.markdown(
     div[data-testid="sttabs"] button {{ font-family:'space grotesk',sans-serif; }}
     </style>
     """,
-    unsafe_allow_html=true,
+    unsafe_allow_html=True,
 )
 
 defaults = {
@@ -204,7 +204,7 @@ def leave_activity(activity):
         activity["participants"].remove(user)
 
 
-def render_activity(activity, show_manage=false, compact=false):
+def render_activity(activity, show_manage=False, compact=False):
     """render a clean activity row and its available actions."""
     status = status_of(activity)
     owner = user == activity["creator"]
@@ -223,13 +223,13 @@ def render_activity(activity, show_manage=false, compact=false):
         st.markdown(
             f'<span class="{tag_class}">{status}</span> '
             f'<span class="section-kicker">{activity["category"].upper()}</span>',
-            unsafe_allow_html=true,
+            unsafe_allow_html=True,
         )
-        st.markdown(f'<div class="activity-name">{activity["name"]}</div>', unsafe_allow_html=true)
+        st.markdown(f'<div class="activity-name">{activity["name"]}</div>', unsafe_allow_html=True)
         when = start_dt(activity).strftime("%a, %d %b · %h:%m")
         st.markdown(
             f'<div class="activity-meta">{when} · {activity["duration"]} min · {activity["location"]}</div>',
-            unsafe_allow_html=true,
+            unsafe_allow_html=True,
         )
         st.caption(
             f"hosted by {activity['creator']} · {count} joined"
@@ -265,7 +265,7 @@ def render_activity(activity, show_manage=false, compact=false):
 
 
 def page_header(kicker, title, subtitle):
-    st.markdown(f'<div class="brand-kicker">outofclass?! / {kicker}</div>', unsafe_allow_html=true)
+    st.markdown(f'<div class="brand-kicker">outofclass?! / {kicker}</div>', unsafe_allow_html=True)
     st.title(title)
     st.markdown(subtitle)
 
@@ -298,7 +298,7 @@ with st.sidebar:
     st.markdown(
         f'<div style="font-family:ibm plex mono,monospace;font-size:.65rem;'
         f'color:{muted};letter-spacing:.08em;">student-driven · sst</div>',
-        unsafe_allow_html=true,
+        unsafe_allow_html=True,
     )
 
 page = st.session_state.page
@@ -316,14 +316,14 @@ if page == "discover":
           <p>find something to do with ppl around ya.</p>
         </div>
         """,
-        unsafe_allow_html=true,
+        unsafe_allow_html=True,
     )
 
     top_a, top_b = st.columns([4, 1], vertical_alignment="center")
     with top_a:
         st.markdown("### find ur next thing")
     with top_b:
-        if st.button("surprise me", use_container_width=true):
+        if st.button("surprise me", use_container_width=True):
             options = [
                 a for a in visible_activities()
                 if is_discoverable(a)
@@ -345,7 +345,7 @@ if page == "discover":
                     f'<div style="background:{lime};padding:.8rem 1rem;border-radius:3px;'
                     f'color:{ink};font-weight:600;">try this → {picked["name"]} · '
                     f'{picked["location"]} · {start_dt(picked).strftime("%h:%m")}</div>',
-                    unsafe_allow_html=true,
+                    unsafe_allow_html=True,
                 )
             else:
                 st.caption("that suggestion is no longer available. try again.")
@@ -383,12 +383,12 @@ if page == "discover":
     if sort_filter == "soonest":
         feed.sort(key=start_dt)
     elif sort_filter == "recently created":
-        feed.sort(key=lambda a: a.get("created_at", ""), reverse=true)
+        feed.sort(key=lambda a: a.get("created_at", ""), reverse=True)
     else:
         feed.sort(
             key=lambda a: (int(a.get("capacity", 0)) - len(a["participants"]))
             if int(a.get("capacity", 0)) else 9999,
-            reverse=true,
+            reverse=True,
         )
 
     st.caption(f"{len(feed)} activit{'y' if len(feed) == 1 else 'ies'} found{' :c' if len(feed) == 0 else ''}")
@@ -396,7 +396,7 @@ if page == "discover":
         st.markdown(
             '<div class="empty-state"><h3>yea nun lined up lwk...</h3>'
             '<p>the feed is quiet. start a small somethin; sum1 might be down yk.</p></div>',
-            unsafe_allow_html=true,
+            unsafe_allow_html=True,
         )
         if st.button("create an activity"):
             move_to("create")
@@ -410,11 +410,11 @@ elif page == "create":
         f'<div style="background:{cobalt};color:white;padding:.7rem 1rem;border-radius:3px;'
         f'font-family:ibm plex mono,monospace;font-size:.7rem;letter-spacing:.06em;">'
         f'shld take u under 30 secs gng :d.</div>',
-        unsafe_allow_html=true,
+        unsafe_allow_html=True,
     )
     st.write("")
 
-    with st.form("create_activity_form", clear_on_submit=true):
+    with st.form("create_activity_form", clear_on_submit=True):
         activity_name = st.text_input(
             "add activity name",
             max_chars=40,
@@ -455,9 +455,9 @@ elif page == "create":
         visibility = st.radio(
             "who can see and join?",
             ["school-wide", "friends-only", "invite-only"],
-            horizontal=true,
+            horizontal=True,
         )
-        submitted = st.form_submit_button("create activity fr", use_container_width=true)
+        submitted = st.form_submit_button("create activity fr", use_container_width=True)
 
     if submitted:
         errors = []
@@ -509,21 +509,21 @@ elif page == "my activities":
     tab_joined, tab_created = st.tabs(["joined", "created"])
     with tab_joined:
         if not joined:
-            st.markdown('<div class="empty-state"><h3>urm no plans yet.</h3><p>find one and hop on.</p></div>', unsafe_allow_html=true)
+            st.markdown('<div class="empty-state"><h3>urm no plans yet.</h3><p>find one and hop on.</p></div>', unsafe_allow_html=True)
             if st.button("explore activities", key="explore_joined"):
                 move_to("discover")
         else:
             for activity in sorted(joined, key=start_dt):
-                render_activity(activity, show_manage=false)
+                render_activity(activity, show_manage=False)
 
     with tab_created:
         if not created:
-            st.markdown("<div class=\"empty-state\"><h3>you haven't hosted anything.</h3><p>start something for ur ppl.</p></div>", unsafe_allow_html=true)
+            st.markdown("<div class=\"empty-state\"><h3>you haven't hosted anything.</h3><p>start something for ur ppl.</p></div>", unsafe_allow_html=True)
             if st.button("create ur first activity", key="create_first"):
                 move_to("create")
         else:
             for activity in sorted(created, key=start_dt):
-                render_activity(activity, show_manage=true)
+                render_activity(activity, show_manage=True)
 
 elif page == "profile":
     page_header("profile", "make it urs.", "choose what you're into. recommendations can use these stuff.")
