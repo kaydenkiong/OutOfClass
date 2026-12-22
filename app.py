@@ -5,7 +5,7 @@ import random
 
 # ============================================================
 # outofclass?!
-# kayden was here :d
+# kayden was here :D
 # ============================================================
 
 st.set_page_config(
