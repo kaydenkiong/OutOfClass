@@ -95,7 +95,7 @@ st.markdown(
       border-radius:3px !important; border:1.5px solid var(--ink) !important;
       background:var(--ink) !important; color:white !important;
       padding:.58rem .95rem; font-family:'space grotesk',sans-serif !important;
-      font-weight:600 !important; box-shadow:none !important;
+      font-weight:600 !important; box-shadow:None !important;
       transition:transform .12s ease, background .12s ease;
     }}
     .stbutton > button:hover, .stformsubmitbutton > button:hover {{
@@ -105,7 +105,7 @@ st.markdown(
     .stbutton > button[kind="secondary"] {{
       background:transparent !important; color:var(--ink) !important;
     }}
-    div[data-testid="stverticalblockborderwrapper"] {{ border:0 !important; box-shadow:none !important; }}
+    div[data-testid="stverticalblockborderwrapper"] {{ border:0 !important; box-shadow:None !important; }}
     div[data-testid="stmetric"] {{ background:transparent; border:0; padding:0; }}
     div[data-testid="stmetric"] label {{ color:var(--muted) !important; }}
     div[data-testid="stmetric"] [data-testid="stmetricvalue"] {{
@@ -135,7 +135,7 @@ defaults = {
     "user_name": "student",
     "user_interests": [],
     "page": "discover",
-    "suggested_id": none,
+    "suggested_id": None,
 }
 for key, value in defaults.items():
     if key not in st.session_state:
@@ -170,7 +170,7 @@ def is_discoverable(activity):
     return status_of(activity) in {"upcoming", "happening now"}
 
 
-def can_view(activity, viewer=none):
+def can_view(activity, viewer=None):
     viewer = viewer or user
     visibility = activity.get("visibility", "school-wide")
     return visibility == "school-wide" or viewer == activity["creator"] or viewer in activity["participants"]
@@ -244,7 +244,7 @@ def render_activity(activity, show_manage=False, compact=False):
             if show_manage and status != "cancelled":
                 if st.button("cancel", key=f"cancel_{activity['id']}", type="secondary"):
                     activity["status"] = "cancelled"
-                    st.session_state.suggested_id = none
+                    st.session_state.suggested_id = None
                     st.rerun()
         elif joined:
             if status != "cancelled" and st.button("leave", key=f"leave_{activity['id']}", type="secondary"):
@@ -331,15 +331,15 @@ if page == "discover":
                 and a["creator"] != user
                 and not (a.get("capacity") and len(a["participants"]) >= a["capacity"])
             ]
-            st.session_state.suggested_id = random.choice(options)["id"] if options else "none"
+            st.session_state.suggested_id = random.choice(options)["id"] if options else "None"
             st.rerun()
 
     suggested_id = st.session_state.suggested_id
     if suggested_id:
-        if suggested_id == "none":
+        if suggested_id == "None":
             st.info("no open activities to suggest right now. wanna start smth?")
         else:
-            picked = next((a for a in st.session_state.activities if a["id"] == suggested_id), none)
+            picked = next((a for a in st.session_state.activities if a["id"] == suggested_id), None)
             if picked and can_view(picked) and is_discoverable(picked):
                 st.markdown(
                     f'<div style="background:{lime};padding:.8rem 1rem;border-radius:3px;'
@@ -490,7 +490,7 @@ elif page == "create":
                 "created_at": datetime.now().isoformat(timespec="seconds"),
             }
             st.session_state.activities.append(new_activity)
-            st.session_state.suggested_id = none
+            st.session_state.suggested_id = None
             st.session_state.pending_page = "discover"
             st.session_state.saved_message = "saved!! ur activity is live :d"
             st.rerun()
