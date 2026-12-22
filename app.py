@@ -10,7 +10,7 @@ import random
 
 st.set_page_config(
     page_title="outofclass?!",
-    page_icon="o",
+    page_icon="favicon.png",
     layout="wide",
     initial_sidebar_state="expanded",
 )
