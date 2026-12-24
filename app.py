@@ -52,14 +52,17 @@ st.markdown(
       --muted: {MUTED}; --cobalt: {COBALT}; --lime: {LIME};
       --orange: {ORANGE}; --line: {LINE};
     }}
-    div[data-testid="stTabs"] button {
+
+    div[data-testid="stTabs"] button {{
         background-color: #E8E1D2 !important;
         color: #756E79 !important;
-    }
-    div[data-testid="stTabs"] button[aria-selected="true"] {
+    }}
+
+    div[data-testid="stTabs"] button[aria-selected="true"] {{
         background-color: #D6D0C4 !important;
         color: #211D2B !important;
-    }
+    }}
+
     .stApp {{ background: var(--paper); color: var(--ink); }}
     .block-container {{ max-width: 1180px; padding-top: 2rem; padding-bottom: 4rem; }}
     h1,h2,h3,h4 {{ font-family:'Space Grotesk',sans-serif !important; color:var(--ink) !important; }}
@@ -144,6 +147,7 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
 
 def db_connect():
     return sqlite3.connect(DB_PATH, timeout=10)
