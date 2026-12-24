@@ -39,7 +39,7 @@ INTERESTS = [
 ]
 DURATIONS = [15, 30, 45, 60, 90, 120]
 SG_TZ = ZoneInfo("Asia/Singapore")
-DB_PATH = "outofclass.db"  # Use a persistent Render disk for deployment.
+DB_PATH = "outofclass.db"
 
 st.markdown(
     f"""
@@ -51,6 +51,15 @@ st.markdown(
       --muted: {MUTED}; --cobalt: {COBALT}; --lime: {LIME};
       --orange: {ORANGE}; --line: {LINE};
     }}
+    div[data-testid="stTabs"] button {
+        background-color: #E8E1D2 !important;
+        color: #756E79 !important;
+    }
+    
+    div[data-testid="stTabs"] button[aria-selected="true"] {
+        background-color: #D6D0C4 !important;
+        color: #211D2B !important;
+    }
     .stApp {{ background: var(--paper); color: var(--ink); }}
     .block-container {{ max-width: 1180px; padding-top: 2rem; padding-bottom: 4rem; }}
     h1,h2,h3,h4 {{ font-family:'Space Grotesk',sans-serif !important; color:var(--ink) !important; }}
