@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 # ============================================================
 # OUTOFCLASS?!
 # Kayden was here :D
+# ok so design is peak rn we aint changin it further :D
 # ============================================================
 
 st.set_page_config(
