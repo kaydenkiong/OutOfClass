@@ -56,7 +56,6 @@ st.markdown(
         background-color: #E8E1D2 !important;
         color: #756E79 !important;
     }
-    
     div[data-testid="stTabs"] button[aria-selected="true"] {
         background-color: #D6D0C4 !important;
         color: #211D2B !important;
