@@ -2,6 +2,10 @@ import streamlit as st
 from datetime import date, datetime, time, timedelta
 from uuid import uuid4
 import random
+import sqlite3
+import json
+from html import escape
+from zoneinfo import ZoneInfo
 
 # ============================================================
 # OUTOFCLASS?!
@@ -34,6 +38,8 @@ INTERESTS = [
     "Drawing", "Study", "Running", "Volleyball", "Coding", "Chill",
 ]
 DURATIONS = [15, 30, 45, 60, 90, 120]
+SG_TZ = ZoneInfo("Asia/Singapore")
+DB_PATH = "outofclass.db"  # Use a persistent Render disk for deployment.
 
 st.markdown(
     f"""
@@ -130,6 +136,45 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+def db_connect():
+    return sqlite3.connect(DB_PATH, timeout=10)
+
+
+def init_db():
+    with db_connect() as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS activities (
+                id TEXT PRIMARY KEY,
+                data TEXT NOT NULL
+            )
+            """
+        )
+
+
+def load_activities():
+    with db_connect() as conn:
+        rows = conn.execute("SELECT data FROM activities").fetchall()
+    return [json.loads(row[0]) for row in rows]
+
+
+def save_activity(activity):
+    with db_connect() as conn:
+        conn.execute(
+            "INSERT INTO activities (id, data) VALUES (?, ?) "
+            "ON CONFLICT(id) DO UPDATE SET data = excluded.data",
+            (activity["id"], json.dumps(activity)),
+        )
+
+
+def delete_activity(activity_id):
+    with db_connect() as conn:
+        conn.execute("DELETE FROM activities WHERE id = ?", (activity_id,))
+
+
+init_db()
+
+
 defaults = {
     "activities": [],
     "user_name": "Student",
@@ -148,6 +193,7 @@ def start_dt(activity):
     return datetime.combine(
         date.fromisoformat(activity["date"]),
         time.fromisoformat(activity["time"]),
+        tzinfo=SG_TZ,
     )
 
 
@@ -158,7 +204,7 @@ def end_dt(activity):
 def status_of(activity):
     if activity.get("status") == "cancelled":
         return "CANCELLED"
-    now = datetime.now()
+    now = datetime.now(SG_TZ)
     if start_dt(activity) <= now <= end_dt(activity):
         return "HAPPENING NOW"
     if start_dt(activity) > now:
@@ -196,12 +242,14 @@ def join_activity(activity):
     if not is_discoverable(activity):
         return "This activity is no longer open :("
     activity["participants"].append(user)
+    save_activity(activity)
     return "You're in. See you there!"
 
 
 def leave_activity(activity):
     if user in activity["participants"]:
         activity["participants"].remove(user)
+        save_activity(activity)
 
 
 def render_activity(activity, show_manage=False, compact=False):
@@ -225,7 +273,7 @@ def render_activity(activity, show_manage=False, compact=False):
             f'<span class="section-kicker">{activity["category"].upper()}</span>',
             unsafe_allow_html=True,
         )
-        st.markdown(f'<div class="activity-name">{activity["name"]}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="activity-name">{escape(str(activity["name"]))}</div>', unsafe_allow_html=True)
         when = start_dt(activity).strftime("%a, %d %b · %H:%M")
         st.markdown(
             f'<div class="activity-meta">{when} · {activity["duration"]} min · {activity["location"]}</div>',
@@ -244,6 +292,7 @@ def render_activity(activity, show_manage=False, compact=False):
             if show_manage and status != "CANCELLED":
                 if st.button("Cancel", key=f"cancel_{activity['id']}", type="secondary"):
                     activity["status"] = "cancelled"
+                    save_activity(activity)
                     st.session_state.suggested_id = None
                     st.rerun()
         elif joined:
@@ -331,7 +380,20 @@ if page == "Discover":
                 and a["creator"] != user
                 and not (a.get("capacity") and len(a["participants"]) >= a["capacity"])
             ]
-            st.session_state.suggested_id = random.choice(options)["id"] if options else "NONE"
+            interests = set(st.session_state.user_interests)
+            category_interest_map = {
+                "Sports": {"Badminton", "Basketball", "Gym", "Running", "Volleyball"},
+                "Board/Card Games": {"Chess", "Games"},
+                "Study/Homework": {"Study", "Coding"},
+                "Creative": {"Music", "Drawing", "Coding"},
+                "Chill": {"Chill"},
+            }
+            matching = [
+                a for a in options
+                if interests.intersection(category_interest_map.get(a["category"], set()))
+            ]
+            pool = matching or options
+            st.session_state.suggested_id = random.choice(pool)["id"] if pool else "NONE"
             st.rerun()
 
     suggested_id = st.session_state.suggested_id
@@ -343,7 +405,7 @@ if page == "Discover":
             if picked and can_view(picked) and is_discoverable(picked):
                 st.markdown(
                     f'<div style="background:{LIME};padding:.8rem 1rem;border-radius:3px;'
-                    f'color:{INK};font-weight:600;">TRY THIS → {picked["name"]} · '
+                    f'color:{INK};font-weight:600;">TRY THIS → {escape(str(picked["name"]))} · '
                     f'{picked["location"]} · {start_dt(picked).strftime("%H:%M")}</div>',
                     unsafe_allow_html=True,
                 )
@@ -363,15 +425,15 @@ if page == "Discover":
     with f4:
         sort_filter = st.selectbox("Sort", ["Soonest", "Recently created", "Most spaces"])
 
-    now = datetime.now()
+    now = datetime.now(SG_TZ)
     feed = [a for a in visible_activities() if is_discoverable(a)]
 
     if time_filter == "Happening now":
         feed = [a for a in feed if status_of(a) == "HAPPENING NOW"]
     elif time_filter == "Next 30 min":
-        feed = [a for a in feed if now <= start_dt(a) <= now + timedelta(minutes=30)]
+        feed = [a for a in feed if status_of(a) == "HAPPENING NOW" or now <= start_dt(a) <= now + timedelta(minutes=30)]
     elif time_filter == "Next hour":
-        feed = [a for a in feed if now <= start_dt(a) <= now + timedelta(hours=1)]
+        feed = [a for a in feed if status_of(a) == "HAPPENING NOW" or now <= start_dt(a) <= now + timedelta(hours=1)]
     elif time_filter == "After school":
         feed = [a for a in feed if start_dt(a).hour >= 14]
 
@@ -386,8 +448,10 @@ if page == "Discover":
         feed.sort(key=lambda a: a.get("created_at", ""), reverse=True)
     else:
         feed.sort(
-            key=lambda a: (int(a.get("capacity", 0)) - len(a["participants"]))
-            if int(a.get("capacity", 0)) else 9999,
+            key=lambda a: (
+                float("inf") if not int(a.get("capacity", 0))
+                else int(a.get("capacity", 0)) - len(a["participants"])
+            ),
             reverse=True,
         )
 
@@ -427,14 +491,14 @@ elif page == "Create":
             location = st.selectbox("Location", LOCATIONS)
             category = st.selectbox("Category", CATEGORIES)
         with col2:
-            now = datetime.now()
+            now = datetime.now(SG_TZ)
             default_start = now + timedelta(hours=1)
             minutes = (default_start.minute + 14) // 15 * 15
             default_start = default_start.replace(minute=0, second=0, microsecond=0) + timedelta(minutes=minutes)
             
             activity_time = st.time_input(
                 "Start time",
-                value=default_start.time(),
+                value=default_start.time().replace(tzinfo=None),
                 step=900,
             )
             duration = st.selectbox(
@@ -461,7 +525,7 @@ elif page == "Create":
 
     if submitted:
         errors = []
-        proposed_start = datetime.combine(activity_date, activity_time)
+        proposed_start = datetime.combine(activity_date, activity_time, tzinfo=SG_TZ)
         if not activity_name.strip():
             errors.append("Add an activity name.")
         if proposed_start <= datetime.now():
@@ -487,9 +551,10 @@ elif page == "Create":
                 "creator": user,
                 "participants": [],
                 "status": "open",
-                "created_at": datetime.now().isoformat(timespec="seconds"),
+                "created_at": datetime.now(SG_TZ).isoformat(timespec="seconds"),
             }
             st.session_state.activities.append(new_activity)
+            save_activity(new_activity)
             st.session_state.suggested_id = None
             st.session_state.pending_page = "Discover"
             st.session_state.saved_message = "Saved!! Ur activity is live :D"
@@ -551,7 +616,6 @@ elif page == "Profile":
 
     st.divider()
     st.caption(
-        "Prototype tho: data is stored in Streamlit session state. "
-        "It is not a shared school-wide database. Friends-only and invite-only access so... "
-        "lists, authentication, and email verification are not implemented yea."
+        "Prototype tho: activities are stored in a local SQLite database. On Render, attach a persistent disk to keep data across deploys/restarts. "
+        "User authentication, a friends list, invite lists, and email verification are not implemented yet."
     )
