@@ -4,6 +4,9 @@ from uuid import uuid4
 import random
 import sqlite3
 import json
+import os
+from contextlib import closing, contextmanager
+from pathlib import Path
 from html import escape
 from zoneinfo import ZoneInfo
 
@@ -40,7 +43,7 @@ INTERESTS = [
 ]
 DURATIONS = [15, 30, 45, 60, 90, 120]
 SG_TZ = ZoneInfo("Asia/Singapore")
-DB_PATH = "outofclass.db"
+DB_PATH = os.environ.get("OUTOFCLASS_DB_PATH", "outofclass.db")
 
 st.markdown(
     f"""
@@ -153,8 +156,18 @@ def db_connect():
     return sqlite3.connect(DB_PATH, timeout=10)
 
 
+@contextmanager
+def db_transaction():
+    # Acquire the write lock before reading so concurrent changes cannot overwrite each other.
+    with closing(db_connect()) as conn:
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            yield conn
+
+
 def init_db():
-    with db_connect() as conn:
+    Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
+    with db_transaction() as conn:
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS activities (
@@ -166,30 +179,52 @@ def init_db():
 
 
 def load_activities():
-    with db_connect() as conn:
+    with closing(db_connect()) as conn:
         rows = conn.execute("SELECT data FROM activities").fetchall()
     return [json.loads(row[0]) for row in rows]
 
 
 def save_activity(activity):
-    with db_connect() as conn:
+    # New records only. Existing records are changed using update_activity().
+    with db_transaction() as conn:
         conn.execute(
-            "INSERT INTO activities (id, data) VALUES (?, ?) "
-            "ON CONFLICT(id) DO UPDATE SET data = excluded.data",
+            "INSERT INTO activities (id, data) VALUES (?, ?)",
             (activity["id"], json.dumps(activity)),
         )
 
 
+def update_activity(activity_id, change):
+    with db_transaction() as conn:
+        row = conn.execute(
+            "SELECT data FROM activities WHERE id = ?", (activity_id,)
+        ).fetchone()
+        if row is None:
+            return "This activity is no longer available :("
+        activity = json.loads(row[0])
+        changed, message = change(activity)
+        if changed:
+            conn.execute(
+                "UPDATE activities SET data = ? WHERE id = ?",
+                (json.dumps(activity), activity_id),
+            )
+        return message
+
+
 def delete_activity(activity_id):
-    with db_connect() as conn:
+    with db_transaction() as conn:
         conn.execute("DELETE FROM activities WHERE id = ?", (activity_id,))
 
 
-init_db()
+try:
+    init_db()
+    # Reload on every Streamlit rerun, not just at session creation.
+    st.session_state.activities = load_activities()
+except (sqlite3.Error, OSError, ValueError):
+    st.error("Couldn't load activities rn. Try refreshing in a bit.")
+    st.stop()
 
 
 defaults = {
-    "activities": [],
     "user_name": "Student",
     "user_interests": [],
     "page": "Discover",
@@ -240,29 +275,58 @@ def visible_activities():
 
 
 def move_to(page):
-    st.session_state.page = page
+    st.session_state.pending_page = page
     st.rerun()
 
 
+def apply_activity_change(activity_id, change):
+    try:
+        return update_activity(activity_id, change)
+    except (sqlite3.Error, OSError, ValueError):
+        return "Couldn't save that change rn. Try again."
+
+
 def join_activity(activity):
-    if user == activity["creator"]:
-        return "YOU created this activity."
-    if user in activity["participants"]:
-        return "You're already in lol."
-    cap = int(activity.get("capacity", 0))
-    if cap and len(activity["participants"]) >= cap:
-        return "This activity is full :("
-    if not is_discoverable(activity):
-        return "This activity is no longer open :("
-    activity["participants"].append(user)
-    save_activity(activity)
-    return "You're in. See you there!"
+    def change(current):
+        if user == current["creator"]:
+            return False, "YOU created this activity."
+        if user in current["participants"]:
+            return False, "You're already in lol."
+        if not can_view(current):
+            return False, "This activity isn't available to you."
+        if not is_discoverable(current):
+            return False, "This activity is no longer open :("
+        cap = int(current.get("capacity", 0))
+        if cap and len(current["participants"]) >= cap:
+            return False, "This activity is full :("
+        current["participants"].append(user)
+        return True, "You're in. See you there!"
+
+    return apply_activity_change(activity["id"], change)
 
 
 def leave_activity(activity):
-    if user in activity["participants"]:
-        activity["participants"].remove(user)
-        save_activity(activity)
+    def change(current):
+        if current.get("status") == "cancelled":
+            return False, "This activity has been cancelled."
+        if user not in current["participants"]:
+            return False, "You're not in this activity."
+        current["participants"].remove(user)
+        return True, "You've left the activity."
+
+    return apply_activity_change(activity["id"], change)
+
+
+def cancel_activity(activity):
+    def change(current):
+        if user != current["creator"]:
+            return False, "Only the host can cancel this activity."
+        if current.get("status") == "cancelled":
+            return False, "This activity is already cancelled."
+        current["status"] = "cancelled"
+        return True, "Activity cancelled."
+
+    return apply_activity_change(activity["id"], change)
 
 
 def render_activity(activity, show_manage=False, compact=False):
@@ -304,13 +368,12 @@ def render_activity(activity, show_manage=False, compact=False):
             st.caption("YOUR ACTIVITY")
             if show_manage and status != "CANCELLED":
                 if st.button("Cancel", key=f"cancel_{activity['id']}", type="secondary"):
-                    activity["status"] = "cancelled"
-                    save_activity(activity)
+                    st.session_state.activity_message = cancel_activity(activity)
                     st.session_state.suggested_id = None
                     st.rerun()
         elif joined:
             if status != "CANCELLED" and st.button("Leave", key=f"leave_{activity['id']}", type="secondary"):
-                leave_activity(activity)
+                st.session_state.activity_message = leave_activity(activity)
                 st.rerun()
             else:
                 st.caption("JOINED")
@@ -318,8 +381,7 @@ def render_activity(activity, show_manage=False, compact=False):
             if full:
                 st.caption("FULL")
             elif st.button("Join", key=f"join_{activity['id']}"):
-                message = join_activity(activity)
-                st.toast(message)
+                st.session_state.activity_message = join_activity(activity)
                 st.rerun()
         else:
             st.caption("CLOSED")
@@ -364,6 +426,8 @@ with st.sidebar:
     )
 
 page = st.session_state.page
+if "activity_message" in st.session_state:
+    st.toast(st.session_state.pop("activity_message"))
 
 if page == "Discover":
     if "saved_message" in st.session_state:
@@ -374,7 +438,7 @@ if page == "Discover":
         <div class="hero">
           <div class="hero-mark">?!</div>
           <div class="brand-kicker" style="color:{LIME};">student activity feed / SST</div>
-          <h1>Yoo {user}, ya boreddd gng??<br>Wats da move?</h1>
+          <h1>Yoo {escape(user)}, ya boreddd gng??<br>Wats da move?</h1>
           <p>Find something to do with ppl around ya.</p>
         </div>
         """,
@@ -415,7 +479,10 @@ if page == "Discover":
             st.info("No open activities to suggest right now. Wanna start smth?")
         else:
             picked = next((a for a in st.session_state.activities if a["id"] == suggested_id), None)
-            if picked and can_view(picked) and is_discoverable(picked):
+            if (picked and can_view(picked) and is_discoverable(picked)
+                    and picked["creator"] != user and user not in picked["participants"]
+                    and (not int(picked.get("capacity", 0))
+                         or len(picked["participants"]) < int(picked["capacity"]))):
                 st.markdown(
                     f'<div style="background:{LIME};padding:.8rem 1rem;border-radius:3px;'
                     f'color:{INK};font-weight:600;">TRY THIS → {escape(str(picked["name"]))} · '
@@ -491,6 +558,11 @@ elif page == "Create":
     )
     st.write("")
 
+    now = datetime.now(SG_TZ)
+    default_start = now + timedelta(hours=1)
+    minutes = (default_start.minute + 14) // 15 * 15
+    default_start = default_start.replace(minute=0, second=0, microsecond=0) + timedelta(minutes=minutes)
+
     with st.form("create_activity_form", clear_on_submit=True):
         activity_name = st.text_input(
             "Add activity name",
@@ -500,15 +572,10 @@ elif page == "Create":
 
         col1, col2 = st.columns(2)
         with col1:
-            activity_date = st.date_input("Date", min_value=date.today(), value=date.today())
+            activity_date = st.date_input("Date", min_value=now.date(), value=default_start.date())
             location = st.selectbox("Location", LOCATIONS)
             category = st.selectbox("Category", CATEGORIES)
         with col2:
-            now = datetime.now(SG_TZ)
-            default_start = now + timedelta(hours=1)
-            minutes = (default_start.minute + 14) // 15 * 15
-            default_start = default_start.replace(minute=0, second=0, microsecond=0) + timedelta(minutes=minutes)
-            
             activity_time = st.time_input(
                 "Start time",
                 value=default_start.time().replace(tzinfo=None),
@@ -541,7 +608,7 @@ elif page == "Create":
         proposed_start = datetime.combine(activity_date, activity_time, tzinfo=SG_TZ)
         if not activity_name.strip():
             errors.append("Add an activity name.")
-        if proposed_start <= datetime.now():
+        if proposed_start <= datetime.now(SG_TZ):
             errors.append("Choose a future date and time.")
         if int(capacity) < 0:
             errors.append("Nuh uh no negatives here.")
@@ -566,12 +633,15 @@ elif page == "Create":
                 "status": "open",
                 "created_at": datetime.now(SG_TZ).isoformat(timespec="seconds"),
             }
-            st.session_state.activities.append(new_activity)
-            save_activity(new_activity)
-            st.session_state.suggested_id = None
-            st.session_state.pending_page = "Discover"
-            st.session_state.saved_message = "Saved!! Ur activity is live :D"
-            st.rerun()
+            try:
+                save_activity(new_activity)
+            except (sqlite3.Error, OSError, ValueError):
+                st.error("Couldn't save ur activity rn. Try again.")
+            else:
+                st.session_state.suggested_id = None
+                st.session_state.pending_page = "Discover"
+                st.session_state.saved_message = "Saved!! Ur activity is live :D"
+                st.rerun()
 
 elif page == "My Activities":
     page_header("YOUR PLANS", "My Activities", "Ur plans, all in one place. Is ts tuff?")
