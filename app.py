@@ -12,8 +12,8 @@ from zoneinfo import ZoneInfo
 
 # ============================================================
 # OUTOFCLASS?!
-# Kayden was here :D
-# ok so design style is peak rn we aint changin it further :D
+# kayden kiong was here :D
+# ok so design style is peak rn we aint gon change it no more fr lol :D
 # ============================================================
 
 st.set_page_config(
